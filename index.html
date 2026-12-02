@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MathBoard" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>MathBoard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="./icons/icon-167.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+#board-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  touch-action: none;
+}
+
+#committed-canvas,
+#active-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#active-canvas {
+  pointer-events: none;
+}
+
+/* حاوية سفلية تحترم المساحات الآمنة وتمنع تداخل الشريطين */
+#bottom-dock {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.dock-spacer {
+  min-width: 0;
+}
+
+.dock-right {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* استخدام سطح صلب نظيف بدل backdrop-filter لتجنب ثقل التركيب في WebKit فوق لوحات Retina */
+.floating-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  touch-action: manipulation;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(15, 23, 42, 0.11);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
+  border-radius: 10px;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.color-btn {
+  width: 30px;
+  height: 32px;
+}
+
+.color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.color-btn.active {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.color-btn.active .color-dot {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.size-btn {
+  width: 28px;
+  height: 32px;
+}
+
+.size-dot {
+  border-radius: 50%;
+  background: #1e293b;
+  display: block;
+}
+
+#size-group.eraser-sizes .size-dot {
+  background: transparent;
+  border: 1.8px solid #1e293b;
+}
+
+.size-btn.active {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.small-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-btn:not(:disabled):hover,
+.color-btn:not(:disabled):hover,
+.size-btn:not(:disabled):hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.icon-btn:not(:disabled):active,
+.color-btn:not(:disabled):active,
+.size-btn:not(:disabled):active {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.icon-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.smart-eraser-btn.active {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.danger-btn {
+  color: #dc2626;
+}
+
+.clear-board-btn {
+  background: rgba(220, 38, 38, 0.07);
+}
+
+.danger-btn:not(:disabled):hover {
+  background: rgba(220, 38, 38, 0.14);
+}
+
+.subtle-danger {
+  color: #64748b;
+}
+
+.subtle-danger:not(:disabled):hover {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.primary-add {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.primary-add:not(:disabled):hover {
+  background: #1e293b;
+}
+
+.page-indicator-btn {
+  height: 32px;
+  padding: 0 7px;
+  min-width: 52px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+  border-radius: 9px;
+}
+
+.page-indicator-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.page-indicator-btn[aria-expanded="true"] {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+/* زر إظهار الشريط عند إخفائه */
+.floating-pill.show-bar-btn {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 21;
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+/* إشعارات زاوية غير معيقة */
+.corner-pill {
+  position: fixed;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  touch-action: manipulation;
+}
+
+.restore-pill {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px);
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.alert-pill {
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.pill-action {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill-close {
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* لوحة استعراض الصفحات أسفل يمين الشاشة عند الطلب */
+.floating-panel {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px);
+  z-index: 30;
+  width: min(370px, calc(100vw - 24px));
+  max-height: min(62vh, 480px);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.drawer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drawer-text-btn {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: rgba(29, 78, 216, 0.1);
+  color: #1d4ed8;
+}
+
+.page-grid {
+  padding: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  touch-action: pan-y;
+}
+
+.page-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  text-align: center;
+}
+
+.page-card.active {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+}
+
+.page-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+  object-fit: contain;
+  display: block;
+}
+
+.page-thumb-empty {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.page-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 6px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+}
+
+.page-card-del {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.page-card-del:hover {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.drawer-footer {
+  padding: 7px 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 11px;
+  line-height: 1.4;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+/* الوضع المتوسط (مثل iPad الرأسي 720px - 959px): لا تداخل أبدًا */
+@media (max-width: 959px) and (min-width: 720px) {
+  #bottom-dock {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .dock-spacer {
+    display: none;
+  }
+
+  .dock-right {
+    flex: 0 0 auto;
+  }
+
+  .floating-bar {
+    padding: 5px 6px;
+    gap: 2px;
+  }
+
+  .color-btn,
+  .icon-btn {
+    width: 28px;
+    height: 30px;
+  }
+
+  .size-btn {
+    width: 25px;
+    height: 30px;
+  }
+
+  .divider {
+    margin: 0 2px;
+  }
+}
+
+/* الوضع الضيق (< 720px مثل Split View أو الهواتف): صفان نظيفان */
+@media (max-width: 719px) {
+  #bottom-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .dock-spacer {
+    display: none;
+  }
+
+  #toolbar {
+    align-self: center;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 6px;
+  }
+
+  .dock-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .color-btn,
+  .icon-btn {
+    width: 28px;
+    height: 30px;
+  }
+
+  .size-btn {
+    width: 25px;
+    height: 30px;
+  }
+
+  .restore-pill,
+  .floating-panel {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px);
+  }
+}</style>
+</head>
+<body>
+  <main id="board-container" aria-label="لوحة الرسم">
+    <canvas id="committed-canvas"></canvas>
+    <canvas id="active-canvas"></canvas>
+  </main>
+
+  <!-- تنبيه غير معيق عند وجود مشكلة في التخزين -->
+  <div id="storage-alert" class="corner-pill alert-pill" role="status" aria-live="polite" hidden>
+    <span id="storage-alert-text">مساحة التخزين ممتلئة — يُنصح بحذف صفحات قديمة.</span>
+    <button id="btn-dismiss-storage" class="pill-close" type="button" aria-label="إغلاق التنبيه">×</button>
+  </div>
+
+  <!-- زر إظهار شريط الأدوات عند إخفائه -->
+  <button id="btn-show-bar" class="floating-pill show-bar-btn" type="button" title="إظهار شريط الأدوات" aria-label="إظهار شريط الأدوات" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+
+  <!-- إشعار استعادة الصفحة المحذوفة (غير معيق) -->
+  <div id="restore-toast" class="corner-pill restore-pill" role="status" aria-live="polite" hidden dir="rtl">
+    <span>تم حذف الصفحة</span>
+    <button id="btn-restore-toast" class="pill-action" type="button">استعادة</button>
+    <button id="btn-dismiss-restore" class="pill-close" type="button" aria-label="إغلاق">×</button>
+  </div>
+
+  <!-- قائمة استعراض الصفحات (تُفتح فقط عند الضغط على مؤشر الصفحات) -->
+  <section id="page-drawer" class="floating-panel" aria-label="إدارة الصفحات" hidden dir="rtl">
+    <header class="drawer-header">
+      <span id="drawer-title" class="drawer-title">الصفحات</span>
+      <div class="drawer-actions">
+        <button id="btn-restore-deleted" class="drawer-text-btn" type="button" hidden>استعادة المحذوفة</button>
+        <button id="btn-close-drawer" class="icon-btn small-btn" type="button" aria-label="إغلاق قائمة الصفحات" title="إغلاق">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="page-grid" class="page-grid" role="list"></div>
+    <footer class="drawer-footer">
+      <span>الحفظ محلي تلقائيًا على هذا الجهاز فقط. حذف بيانات الموقع في Safari يزيل الصفحات المحفوظة.</span>
+    </footer>
+  </section>
+
+  <!-- شريط الأدوات السفلي وأدوات الصفحات -->
+  <div id="bottom-dock" dir="ltr">
+    <div class="dock-spacer" aria-hidden="true"></div>
+
+    <!-- شريط الأدوات الرئيسي -->
+    <nav id="toolbar" class="floating-bar" aria-label="أدوات السبورة">
+      <!-- ألوان القلم -->
+      <div class="tool-group" role="group" aria-label="ألوان القلم">
+        <button class="color-btn active" type="button" data-color="#111111" title="قلم أسود" aria-label="قلم أسود">
+          <span class="color-dot" style="background:#111111"></span>
+        </button>
+        <button class="color-btn" type="button" data-color="#1D4ED8" title="قلم أزرق" aria-label="قلم أزرق">
+          <span class="color-dot" style="background:#1D4ED8"></span>
+        </button>
+        <button class="color-btn" type="button" data-color="#DC2626" title="قلم أحمر" aria-label="قلم أحمر">
+          <span class="color-dot" style="background:#DC2626"></span>
+        </button>
+        <button class="color-btn" type="button" data-color="#15803D" title="قلم أخضر" aria-label="قلم أخضر">
+          <span class="color-dot" style="background:#15803D"></span>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <!-- السماكة (تتحول تلقائيًا لحجم الممحاة عند اختيار الممحاة) -->
+      <div id="size-group" class="tool-group" role="group" aria-label="السماكة">
+        <button class="size-btn" type="button" data-index="0" title="دقيق" aria-label="حجم دقيق">
+          <span class="size-dot" data-dot="0"></span>
+        </button>
+        <button class="size-btn active" type="button" data-index="1" title="رفيع" aria-label="حجم رفيع">
+          <span class="size-dot" data-dot="1"></span>
+        </button>
+        <button class="size-btn" type="button" data-index="2" title="متوسط" aria-label="حجم متوسط">
+          <span class="size-dot" data-dot="2"></span>
+        </button>
+        <button class="size-btn" type="button" data-index="3" title="عريض" aria-label="حجم عريض">
+          <span class="size-dot" data-dot="3"></span>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <!-- الممحاة الذكية والدقيقة والتراجع والإعادة -->
+      <div class="tool-group">
+        <button id="btn-smart-eraser" class="icon-btn smart-eraser-btn" type="button" title="الممحاة الذكية — لمسة تحذف الخط كاملًا" aria-label="الممحاة الذكية" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m20 20-5-5"/>
+            <path d="M18.5 11.5 12.5 5.5a2.1 2.1 0 0 0-3 0l-6 6a2.1 2.1 0 0 0 0 3l4.5 4.5h6.5l4-4a2.1 2.1 0 0 0 0-3.5Z"/>
+            <path d="M19 3v3"/>
+            <path d="M17.5 4.5h3"/>
+          </svg>
+        </button>
+
+        <button id="btn-eraser" class="icon-btn" type="button" title="ممحاة دقيقة" aria-label="ممحاة دقيقة" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l9.9-9.9c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13.1 20"/>
+            <path d="M6.5 10.5 13.5 17.5"/>
+          </svg>
+        </button>
+
+        <button id="btn-undo" class="icon-btn" type="button" title="تراجع" aria-label="تراجع" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+
+        <button id="btn-redo" class="icon-btn" type="button" title="إعادة" aria-label="إعادة" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <!-- وضع القلم فقط، إخفاء الشريط، ومسح السبورة بالكامل -->
+      <div class="tool-group">
+        <button id="btn-palm" class="icon-btn active" type="button" title="وضع القلم فقط (مفعّل)" aria-label="تبديل الكتابة بالقلم فقط أو بالإصبع" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-hide-bar" class="icon-btn" type="button" title="إخفاء شريط الأدوات" aria-label="إخفاء شريط الأدوات">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+            <line x1="2" x2="22" y1="2" y2="22"/>
+          </svg>
+        </button>
+
+        <button id="btn-clear" class="icon-btn danger-btn clear-board-btn" type="button" title="مسح السبورة بالكامل فورًا" aria-label="مسح السبورة بالكامل">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- أدوات الصفحات الثابتة أسفل يمين الشاشة -->
+    <div class="dock-right">
+      <nav id="page-bar" class="floating-bar" aria-label="إدارة الصفحات">
+        <button id="btn-prev-page" class="icon-btn" type="button" title="الصفحة السابقة" aria-label="الصفحة السابقة" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <button id="btn-page-indicator" class="page-indicator-btn" type="button" title="استعراض الصفحات" aria-label="استعراض والتنقل بين الصفحات" aria-expanded="false">
+          <span id="page-indicator">1 / 1</span>
+        </button>
+
+        <button id="btn-next-page" class="icon-btn" type="button" title="الصفحة التالية" aria-label="الصفحة التالية" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <button id="btn-delete-page" class="icon-btn subtle-danger" type="button" title="حذف هذه الصفحة" aria-label="حذف الصفحة الحالية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+
+        <button id="btn-add-page" class="icon-btn primary-add" type="button" title="إضافة صفحة جديدة" aria-label="إضافة صفحة جديدة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>/**
+ * Independent IndexedDB persistence layer for MathBoard.
+ * Includes timeout guard against iPadOS Safari cold-wake IDB stalls,
+ * fast synchronous localStorage quick-prefs fallback, and corruption-safe loading.
+ */
+(() => {
+  'use strict';
+
+  const DB_NAME = 'mathboard-standalone-db';
+  const DB_VERSION = 1;
+  const STORE_PAGES_META = 'pagesMeta';
+  const STORE_PAGES_DATA = 'pagesData';
+  const STORE_THUMBNAILS = 'thumbnails';
+  const STORE_META = 'meta';
+  const IDB_OPEN_TIMEOUT_MS = 2200;
+
+  let dbPromise = null;
+  let storageDisabled = false;
+
+  function isQuotaError(err) {
+    if (!err) return false;
+    return (
+      err.name === 'QuotaExceededError' ||
+      err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+      err.code === 22 ||
+      err.code === 1014
+    );
+  }
+
+  function openDB() {
+    if (storageDisabled) {
+      return Promise.reject(new Error('IndexedDB unavailable'));
+    }
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        storageDisabled = true;
+        dbPromise = null;
+        reject(new Error('IndexedDB unsupported'));
+        return;
+      }
+
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          dbPromise = null;
+          reject(new Error('IndexedDB open timeout'));
+        }
+      }, IDB_OPEN_TIMEOUT_MS);
+
+      let req;
+      try {
+        req = indexedDB.open(DB_NAME, DB_VERSION);
+      } catch (err) {
+        clearTimeout(timer);
+        storageDisabled = true;
+        dbPromise = null;
+        reject(err);
+        return;
+      }
+
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_PAGES_META)) {
+          const metaStore = db.createObjectStore(STORE_PAGES_META, { keyPath: 'id' });
+          metaStore.createIndex('order', 'order', { unique: false });
+        }
+        if (!db.objectStoreNames.contains(STORE_PAGES_DATA)) {
+          db.createObjectStore(STORE_PAGES_DATA, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_THUMBNAILS)) {
+          db.createObjectStore(STORE_THUMBNAILS, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_META)) {
+          db.createObjectStore(STORE_META, { keyPath: 'key' });
+        }
+      };
+
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        if (settled) {
+          // Timed out earlier; leave connection usable on future open
+          dbPromise = Promise.resolve(db);
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve(db);
+      };
+
+      req.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          dbPromise = null;
+          reject(req.error || new Error('Failed to open IndexedDB'));
+        }
+      };
+
+      req.onblocked = () => {
+        // Keep waiting up to IDB_OPEN_TIMEOUT_MS
+      };
+    });
+
+    return dbPromise;
+  }
+
+  window.BoardDB = {
+    isQuotaError,
+
+    async requestPersistence() {
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          await navigator.storage.persist();
+        }
+      } catch (_) {
+        // Ignore if browser rejects persistence hint
+      }
+    },
+
+    async loadPagesMeta() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PAGES_META, 'readonly');
+        const req = tx.objectStore(STORE_PAGES_META).getAll();
+        req.onsuccess = () => {
+          const raw = Array.isArray(req.result) ? req.result : [];
+          const valid = raw.filter((item) => item && typeof item.id === 'string');
+          valid.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          resolve(valid);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    },
+
+    async loadPageData(pageId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PAGES_DATA, 'readonly');
+        const req = tx.objectStore(STORE_PAGES_DATA).get(pageId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    },
+
+    async savePage(page) {
+      const db = await openDB();
+      const now = Date.now();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_PAGES_META, STORE_PAGES_DATA], 'readwrite');
+        tx.objectStore(STORE_PAGES_META).put({
+          id: page.id,
+          order: page.order,
+          strokeCount: page.strokeCount,
+          bounds: page.bounds || null,
+          updatedAt: now
+        });
+        tx.objectStore(STORE_PAGES_DATA).put({
+          id: page.id,
+          strokes: page.strokes || [],
+          updatedAt: now
+        });
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
+    async deletePage(pageId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_PAGES_META, STORE_PAGES_DATA, STORE_THUMBNAILS], 'readwrite');
+        tx.objectStore(STORE_PAGES_META).delete(pageId);
+        tx.objectStore(STORE_PAGES_DATA).delete(pageId);
+        tx.objectStore(STORE_THUMBNAILS).delete(pageId);
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
+    async savePageOrders(pages) {
+      const db = await openDB();
+      const now = Date.now();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PAGES_META, 'readwrite');
+        const store = tx.objectStore(STORE_PAGES_META);
+        for (let i = 0; i < pages.length; i++) {
+          const p = pages[i];
+          p.order = i;
+          store.put({
+            id: p.id,
+            order: i,
+            strokeCount: p.strokeCount,
+            bounds: p.bounds || null,
+            updatedAt: now
+          });
+        }
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
+    async saveThumbnail(pageId, dataUrl) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_THUMBNAILS, 'readwrite');
+        tx.objectStore(STORE_THUMBNAILS).put({
+          id: pageId,
+          dataUrl,
+          updatedAt: Date.now()
+        });
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
+    async loadThumbnail(pageId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_THUMBNAILS, 'readonly');
+        const req = tx.objectStore(STORE_THUMBNAILS).get(pageId);
+        req.onsuccess = () => resolve(req.result ? req.result.dataUrl : null);
+        req.onerror = () => reject(req.error);
+      });
+    },
+
+    async getMeta(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => reject(req.error);
+      });
+    },
+
+    async setMeta(key, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  };
+})();
+(() => {
+  'use strict';
+
+  // --- Constants ---
+  const PEN_SIZES = [1.8, 3.2, 5, 8];
+  const ERASER_SIZES = [12, 22, 36, 54];
+  const PEN_DOT_PX = [4, 7, 10, 14];
+  const ERASER_DOT_PX = [7, 11, 15, 19];
+  const MAX_LOADED_PAGES = 10;
+  const MAX_UNDO_PER_PAGE = 120;
+  const MAX_DELETED_HISTORY = 15;
+  const QUICK_PREFS_KEY = 'mb_quick_state_v1';
+
+  // --- DOM Elements ---
+  const boardContainer = document.getElementById('board-container');
+  const committedCanvas = document.getElementById('committed-canvas');
+  const activeCanvas = document.getElementById('active-canvas');
+  const committedCtx = committedCanvas.getContext('2d', { alpha: true });
+  const activeCtx = activeCanvas.getContext('2d', { alpha: true });
+
+  const toolbar = document.getElementById('toolbar');
+  const sizeGroup = document.getElementById('size-group');
+  const colorBtns = Array.from(document.querySelectorAll('.color-btn'));
+  const sizeBtns = Array.from(document.querySelectorAll('.size-btn'));
+  const sizeDots = Array.from(document.querySelectorAll('.size-dot'));
+
+  const btnSmartEraser = document.getElementById('btn-smart-eraser');
+  const btnEraser = document.getElementById('btn-eraser');
+  const btnUndo = document.getElementById('btn-undo');
+  const btnRedo = document.getElementById('btn-redo');
+  const btnPalm = document.getElementById('btn-palm');
+  const btnHideBar = document.getElementById('btn-hide-bar');
+  const btnShowBar = document.getElementById('btn-show-bar');
+  const btnClear = document.getElementById('btn-clear');
+
+  const btnPrevPage = document.getElementById('btn-prev-page');
+  const btnPageIndicator = document.getElementById('btn-page-indicator');
+  const pageIndicator = document.getElementById('page-indicator');
+  const btnNextPage = document.getElementById('btn-next-page');
+  const btnDeletePage = document.getElementById('btn-delete-page');
+  const btnAddPage = document.getElementById('btn-add-page');
+
+  const pageDrawer = document.getElementById('page-drawer');
+  const drawerTitle = document.getElementById('drawer-title');
+  const pageGrid = document.getElementById('page-grid');
+  const btnCloseDrawer = document.getElementById('btn-close-drawer');
+  const btnRestoreDeleted = document.getElementById('btn-restore-deleted');
+
+  const restoreToast = document.getElementById('restore-toast');
+  const btnRestoreToast = document.getElementById('btn-restore-toast');
+  const btnDismissRestore = document.getElementById('btn-dismiss-restore');
+
+  const storageAlert = document.getElementById('storage-alert');
+  const storageAlertText = document.getElementById('storage-alert-text');
+  const btnDismissStorage = document.getElementById('btn-dismiss-storage');
+
+  // --- App State ---
+  const state = {
+    pages: [],
+    currentIndex: 0,
+    tool: 'pen', // 'pen' | 'eraser' | 'stroke-eraser'
+    color: '#111111',
+    penSizeIndex: 1,
+    eraserSizeIndex: 1,
+    penOnly: true,
+    toolbarHidden: false,
+    drawerOpen: false,
+    dpr: 1,
+    viewWidth: 0,
+    viewHeight: 0,
+    boardRect: { left: 0, top: 0, width: 0, height: 0 },
+    viewTransform: { scale: 1, offsetX: 0, offsetY: 0 }
+  };
+
+  // --- Runtime Tracking ---
+  const loadedOrder = [];
+  const dirtyPageIds = new Set();
+  const deletedPagesStack = [];
+  const thumbCache = new Map();
+
+  let hydrated = false;
+  let bootInkDirty = false;
+  let bootPrefsDirty = false;
+  let switchSeq = 0;
+  let storageAlertType = null; // 'quota' | 'transient' | null
+
+  let activePointerId = null;
+  let activePointerType = null;
+  let pointerStartTime = 0;
+  let lastPenTime = 0;
+  let touchAnchor = null;
+  let touchTravelSq = 0;
+
+  let currentStroke = null;
+  let strokeEraseSession = null;
+  let lastRenderedIndex = 0;
+  let smoothedPressure = 0.5;
+
+  let pendingEvents = [];
+  let rafId = null;
+  let saveTimer = null;
+  let thumbTimer = null;
+  let restoreToastTimer = null;
+
+  // --- Utility Helpers ---
+  function createId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function createEmptyPage(order) {
+    return {
+      id: createId(),
+      order,
+      strokeCount: 0,
+      bounds: null,
+      strokes: [],
+      loaded: true,
+      hasSavedData: false,
+      saveSeq: 0,
+      undoStack: [],
+      redoStack: []
+    };
+  }
+
+  function currentPage() {
+    return state.pages[state.currentIndex] || null;
+  }
+
+  function getActivePenSize() {
+    return PEN_SIZES[state.penSizeIndex] ?? PEN_SIZES[1];
+  }
+
+  function getActiveEraserSize() {
+    return ERASER_SIZES[state.eraserSizeIndex] ?? ERASER_SIZES[1];
+  }
+
+  function isEraserActive() {
+    return state.tool === 'eraser' || state.tool === 'stroke-eraser';
+  }
+
+  function readQuickPrefs() {
+    try {
+      const raw = localStorage.getItem(QUICK_PREFS_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeQuickPrefs() {
+    try {
+      const page = currentPage();
+      localStorage.setItem(
+        QUICK_PREFS_KEY,
+        JSON.stringify({
+          color: state.color,
+          penSizeIndex: state.penSizeIndex,
+          eraserSizeIndex: state.eraserSizeIndex,
+          penOnly: state.penOnly,
+          toolbarHidden: state.toolbarHidden,
+          currentPageId: page ? page.id : null
+        })
+      );
+    } catch (_) {
+      // Ignore Safari private mode localStorage quota errors
+    }
+  }
+
+  function handleStorageError(err) {
+    if (!err) return;
+    if (window.BoardDB.isQuotaError(err)) {
+      storageAlertType = 'quota';
+      storageAlertText.textContent = 'مساحة التخزين ممتلئة — احذف صفحات قديمة لضمان استمرار الحفظ.';
+    } else if (storageAlertType !== 'quota') {
+      storageAlertType = 'transient';
+      storageAlertText.textContent = 'تعذر الحفظ المحلي — يعمل التطبيق مؤقتًا من الذاكرة.';
+    }
+    storageAlert.hidden = false;
+  }
+
+  function sanitizeStrokes(rawStrokes) {
+    if (!Array.isArray(rawStrokes)) return [];
+    const out = [];
+    for (let i = 0; i < rawStrokes.length; i++) {
+      const s = rawStrokes[i];
+      if (!s || !Array.isArray(s.points) || s.points.length === 0) continue;
+      const pts = [];
+      for (let j = 0; j < s.points.length; j++) {
+        const pt = s.points[j];
+        if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+          pts.push({
+            x: pt.x,
+            y: pt.y,
+            p: Number.isFinite(pt.p) ? pt.p : 0.5
+          });
+        }
+      }
+      if (pts.length === 0) continue;
+      out.push({
+        tool: s.tool === 'eraser' ? 'eraser' : 'pen',
+        color: typeof s.color === 'string' ? s.color : '#111111',
+        size: Number.isFinite(s.size) && s.size > 0 ? s.size : 3.2,
+        points: pts,
+        bbox: s.bbox || null
+      });
+    }
+    return out;
+  }
+
+  // --- Lazy LRU Page Management ---
+  function touchLRU(pageId) {
+    const idx = loadedOrder.indexOf(pageId);
+    if (idx !== -1) loadedOrder.splice(idx, 1);
+    loadedOrder.push(pageId);
+
+    const cur = currentPage();
+    let scan = 0;
+    while (loadedOrder.length > MAX_LOADED_PAGES && scan < loadedOrder.length) {
+      const candidateId = loadedOrder[scan];
+      if ((cur && cur.id === candidateId) || dirtyPageIds.has(candidateId)) {
+        scan++;
+        continue;
+      }
+      loadedOrder.splice(scan, 1);
+      const target = state.pages.find((p) => p.id === candidateId);
+      if (target) {
+        target.strokes = null;
+        target.loaded = false;
+        target.undoStack = [];
+        target.redoStack = [];
+      }
+    }
+  }
+
+  async function ensurePageLoaded(page) {
+    if (!page) return null;
+    if (page.loaded && Array.isArray(page.strokes)) {
+      touchLRU(page.id);
+      return page;
+    }
+
+    try {
+      const record = await window.BoardDB.loadPageData(page.id);
+      page.strokes = record ? sanitizeStrokes(record.strokes) : [];
+      page.hasSavedData = Boolean(record);
+      page.loaded = true;
+      if (!page.bounds && page.strokes.length > 0) {
+        page.bounds = computePageBounds(page.strokes);
+      }
+      page.strokeCount = page.strokes.length;
+    } catch (err) {
+      handleStorageError(err);
+      if (!Array.isArray(page.strokes)) {
+        page.strokes = [];
+      }
+      page.loaded = true;
+    }
+
+    touchLRU(page.id);
+    return page;
+  }
+
+  // --- Geometry & Coordinate Mapping ---
+  function computeStrokeBBox(stroke) {
+    const pts = stroke.points;
+    if (!pts || pts.length === 0) return null;
+    const pad = Math.max(2, stroke.size * 0.75);
+    let minX = pts[0].x;
+    let minY = pts[0].y;
+    let maxX = pts[0].x;
+    let maxY = pts[0].y;
+    for (let i = 1; i < pts.length; i++) {
+      const pt = pts[i];
+      if (pt.x < minX) minX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    return {
+      minX: minX - pad,
+      minY: minY - pad,
+      maxX: maxX + pad,
+      maxY: maxY + pad
+    };
+  }
+
+  function computePageBounds(strokes) {
+    if (!strokes || strokes.length === 0) return null;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    let hasPen = false;
+
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[i];
+      if (s.tool === 'eraser') continue;
+      if (!s.bbox) s.bbox = computeStrokeBBox(s);
+      if (!s.bbox) continue;
+      hasPen = true;
+      if (s.bbox.minX < minX) minX = s.bbox.minX;
+      if (s.bbox.minY < minY) minY = s.bbox.minY;
+      if (s.bbox.maxX > maxX) maxX = s.bbox.maxX;
+      if (s.bbox.maxY > maxY) maxY = s.bbox.maxY;
+    }
+
+    return hasPen ? { minX, minY, maxX, maxY } : null;
+  }
+
+  function computeViewTransform(page, viewW, viewH) {
+    if (!page || !page.bounds || viewW <= 0 || viewH <= 0) {
+      return { scale: 1, offsetX: 0, offsetY: 0 };
+    }
+    const b = page.bounds;
+    if (b.minX >= 0 && b.minY >= 0 && b.maxX + 8 <= viewW && b.maxY + 8 <= viewH) {
+      return { scale: 1, offsetX: 0, offsetY: 0 };
+    }
+
+    const originX = Math.min(0, b.minX - 8);
+    const originY = Math.min(0, b.minY - 8);
+    const spanW = Math.max(1, b.maxX + 8 - originX);
+    const spanH = Math.max(1, b.maxY + 8 - originY);
+    const scale = Math.max(0.15, Math.min(1, (viewW - 12) / spanW, (viewH - 12) / spanH));
+    return {
+      scale,
+      offsetX: 6 - originX * scale,
+      offsetY: 6 - originY * scale
+    };
+  }
+
+  function applyCanvasTransform(ctx) {
+    const { dpr, viewTransform } = state;
+    ctx.setTransform(
+      dpr * viewTransform.scale,
+      0,
+      0,
+      dpr * viewTransform.scale,
+      dpr * viewTransform.offsetX,
+      dpr * viewTransform.offsetY
+    );
+  }
+
+  function updateViewTransform() {
+    state.viewTransform = computeViewTransform(currentPage(), state.viewWidth, state.viewHeight);
+    applyCanvasTransform(committedCtx);
+    applyCanvasTransform(activeCtx);
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const { boardRect, viewTransform } = state;
+    const x = (clientX - boardRect.left - viewTransform.offsetX) / viewTransform.scale;
+    const y = (clientY - boardRect.top - viewTransform.offsetY) / viewTransform.scale;
+    return {
+      x: Math.round(x * 100) / 100,
+      y: Math.round(y * 100) / 100
+    };
+  }
+
+  // --- Pressure & Stroke Width ---
+  function normalizePressure(rawPressure, pointerType) {
+    if (pointerType !== 'pen' || !rawPressure || rawPressure <= 0) {
+      return 0.5;
+    }
+    return Math.max(0.08, Math.min(1.0, rawPressure));
+  }
+
+  function strokeWidthAt(baseSize, pressure, tool) {
+    if (tool === 'eraser') {
+      return baseSize;
+    }
+    const factor = 0.72 + pressure * 0.56;
+    return Math.max(0.9, baseSize * factor);
+  }
+
+  // --- Canvas Sizing & Batched Vector Rendering ---
+  function resizeCanvases() {
+    const rect = boardContainer.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    state.dpr = dpr;
+    state.viewWidth = rect.width;
+    state.viewHeight = rect.height;
+    state.boardRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+
+    const pixelW = Math.max(1, Math.round(rect.width * dpr));
+    const pixelH = Math.max(1, Math.round(rect.height * dpr));
+
+    if (committedCanvas.width !== pixelW || committedCanvas.height !== pixelH) {
+      committedCanvas.width = pixelW;
+      committedCanvas.height = pixelH;
+      activeCanvas.width = pixelW;
+      activeCanvas.height = pixelH;
+    }
+
+    updateViewTransform();
+    replayCurrentPage();
+
+    if (currentStroke && currentStroke.tool === 'pen') {
+      drawFullStroke(activeCtx, currentStroke);
+      lastRenderedIndex = currentStroke.points.length;
+    }
+  }
+
+  function clearCanvas(ctx) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
+  }
+
+  function setupStrokeStyle(ctx, stroke) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (stroke.tool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+    }
+  }
+
+  function drawFullStroke(ctx, stroke) {
+    const pts = stroke.points;
+    if (!pts || pts.length === 0) return;
+
+    ctx.save();
+    setupStrokeStyle(ctx, stroke);
+
+    if (pts.length === 1) {
+      const r = strokeWidthAt(stroke.size, pts[0].p, stroke.tool) * 0.5;
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (pts.length === 2) {
+      ctx.lineWidth = strokeWidthAt(stroke.size, pts[1].p, stroke.tool);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    let curW = strokeWidthAt(stroke.size, pts[0].p, stroke.tool);
+    ctx.lineWidth = curW;
+    ctx.beginPath();
+    const mid0x = (pts[0].x + pts[1].x) * 0.5;
+    const mid0y = (pts[0].y + pts[1].y) * 0.5;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    ctx.lineTo(mid0x, mid0y);
+
+    let prevMidX = mid0x;
+    let prevMidY = mid0y;
+
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const mid2x = (p1.x + p2.x) * 0.5;
+      const mid2y = (p1.y + p2.y) * 0.5;
+      const w = strokeWidthAt(stroke.size, p1.p, stroke.tool);
+
+      if (Math.abs(w - curW) > 0.14) {
+        ctx.stroke();
+        curW = w;
+        ctx.lineWidth = curW;
+        ctx.beginPath();
+        ctx.moveTo(prevMidX, prevMidY);
+      }
+
+      ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
+      prevMidX = mid2x;
+      prevMidY = mid2y;
+    }
+
+    const last = pts[pts.length - 1];
+    const lastW = strokeWidthAt(stroke.size, last.p, stroke.tool);
+    if (Math.abs(lastW - curW) > 0.14) {
+      ctx.stroke();
+      ctx.lineWidth = lastW;
+      ctx.beginPath();
+      ctx.moveTo(prevMidX, prevMidY);
+    }
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawIncremental(ctx, stroke) {
+    const pts = stroke.points;
+    const len = pts.length;
+    if (len === 0) return;
+
+    ctx.save();
+    setupStrokeStyle(ctx, stroke);
+
+    if (len === 1 && lastRenderedIndex === 0) {
+      const r = strokeWidthAt(stroke.size, pts[0].p, stroke.tool) * 0.5;
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
+      ctx.fill();
+      lastRenderedIndex = 1;
+      ctx.restore();
+      return;
+    }
+
+    if (lastRenderedIndex < len) {
+      let curW = -1;
+      let pathOpen = false;
+
+      while (lastRenderedIndex < len) {
+        const i = lastRenderedIndex;
+        if (i === 1) {
+          const mid0x = (pts[0].x + pts[1].x) * 0.5;
+          const mid0y = (pts[0].y + pts[1].y) * 0.5;
+          curW = strokeWidthAt(stroke.size, pts[0].p, stroke.tool);
+          ctx.lineWidth = curW;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(mid0x, mid0y);
+          pathOpen = true;
+        } else if (i >= 2) {
+          const p0 = pts[i - 2];
+          const p1 = pts[i - 1];
+          const p2 = pts[i];
+          const mid1x = (p0.x + p1.x) * 0.5;
+          const mid1y = (p0.y + p1.y) * 0.5;
+          const mid2x = (p1.x + p2.x) * 0.5;
+          const mid2y = (p1.y + p2.y) * 0.5;
+          const w = strokeWidthAt(stroke.size, p1.p, stroke.tool);
+
+          if (!pathOpen) {
+            curW = w;
+            ctx.lineWidth = curW;
+            ctx.beginPath();
+            ctx.moveTo(mid1x, mid1y);
+            pathOpen = true;
+          } else if (Math.abs(w - curW) > 0.14) {
+            ctx.stroke();
+            curW = w;
+            ctx.lineWidth = curW;
+            ctx.beginPath();
+            ctx.moveTo(mid1x, mid1y);
+          }
+
+          ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
+        }
+        lastRenderedIndex++;
+      }
+
+      if (pathOpen) {
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawTailHalfSegment(ctx, stroke) {
+    const pts = stroke.points;
+    if (pts.length < 2) return;
+    const last = pts[pts.length - 1];
+    const prev = pts[pts.length - 2];
+    const midLastX = (prev.x + last.x) * 0.5;
+    const midLastY = (prev.y + last.y) * 0.5;
+
+    ctx.save();
+    setupStrokeStyle(ctx, stroke);
+    ctx.lineWidth = strokeWidthAt(stroke.size, last.p, stroke.tool);
+    ctx.beginPath();
+    ctx.moveTo(midLastX, midLastY);
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEraserCursor(x, y, size, isSmartMode) {
+    clearCanvas(activeCtx);
+    activeCtx.save();
+    activeCtx.strokeStyle = isSmartMode ? 'rgba(29, 78, 216, 0.7)' : 'rgba(15, 23, 42, 0.45)';
+    activeCtx.lineWidth = 1.4 / state.viewTransform.scale;
+    if (isSmartMode) {
+      activeCtx.setLineDash([4 / state.viewTransform.scale, 3 / state.viewTransform.scale]);
+    }
+    const r = isSmartMode ? Math.max(11, size * 0.45) : size * 0.5;
+    activeCtx.beginPath();
+    activeCtx.arc(x, y, r, 0, Math.PI * 2);
+    activeCtx.stroke();
+    activeCtx.restore();
+  }
+
+  function replayCurrentPage() {
+    clearCanvas(committedCtx);
+    clearCanvas(activeCtx);
+    const page = currentPage();
+    if (!page || !page.strokes) return;
+    for (let i = 0; i < page.strokes.length; i++) {
+      drawFullStroke(committedCtx, page.strokes[i]);
+    }
+  }
+
+  // --- Smart Eraser (Whole-Stroke 1-Touch & Drag Deletion) ---
+  function distToSegmentSq(px, py, ax, ay, bx, by) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) {
+      const ex = px - ax;
+      const ey = py - ay;
+      return ex * ex + ey * ey;
+    }
+    let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    const cx = ax + t * dx;
+    const cy = ay + t * dy;
+    const rx = px - cx;
+    const ry = py - cy;
+    return rx * rx + ry * ry;
+  }
+
+  function strokeHitsPoint(stroke, px, py, eraserRadius) {
+    if (!stroke.bbox) stroke.bbox = computeStrokeBBox(stroke);
+    const b = stroke.bbox;
+    if (!b) return false;
+    const hitR = eraserRadius + stroke.size * 0.65;
+    if (px < b.minX - hitR || px > b.maxX + hitR || py < b.minY - hitR || py > b.maxY + hitR) {
+      return false;
+    }
+
+    const pts = stroke.points;
+    const hitRSq = hitR * hitR;
+    if (pts.length === 1) {
+      const dx = px - pts[0].x;
+      const dy = py - pts[0].y;
+      return dx * dx + dy * dy <= hitRSq;
+    }
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (distToSegmentSq(px, py, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= hitRSq) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function eraseStrokesAlongSegment(p0, p1) {
+    const page = currentPage();
+    if (!page || !page.strokes || page.strokes.length === 0) return false;
+
+    const eraserRadius = Math.max(11, getActiveEraserSize() * 0.45);
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const dist = Math.hypot(dx, dy);
+    const step = Math.max(4, eraserRadius * 0.55);
+    const steps = Math.max(1, Math.ceil(dist / step));
+
+    let erasedAny = false;
+    for (let i = page.strokes.length - 1; i >= 0; i--) {
+      const s = page.strokes[i];
+      if (s.tool === 'eraser') continue;
+
+      let hit = false;
+      for (let k = 0; k <= steps; k++) {
+        const t = steps === 0 ? 1 : k / steps;
+        const sx = p0.x + dx * t;
+        const sy = p0.y + dy * t;
+        if (strokeHitsPoint(s, sx, sy, eraserRadius)) {
+          hit = true;
+          break;
+        }
+      }
+
+      if (hit) {
+        page.strokes.splice(i, 1);
+        strokeEraseSession.erased.push({ index: i, stroke: s });
+        erasedAny = true;
+      }
+    }
+
+    if (erasedAny) {
+      page.strokeCount = page.strokes.length;
+      page.bounds = computePageBounds(page.strokes);
+      replayCurrentPage();
+    }
+    return erasedAny;
+  }
+
+  // --- Pointer / Apple Pencil Handling ---
+  function cancelActiveStroke() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    pendingEvents.length = 0;
+    currentStroke = null;
+    strokeEraseSession = null;
+    activePointerId = null;
+    activePointerType = null;
+    touchAnchor = null;
+    touchTravelSq = 0;
+    lastRenderedIndex = 0;
+    clearCanvas(activeCtx);
+  }
+
+  function commitCurrentStrokeSync() {
+    if (!currentStroke && !strokeEraseSession) return;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    flushPendingFrame();
+
+    const page = currentPage();
+    if (strokeEraseSession) {
+      clearCanvas(activeCtx);
+      if (page && strokeEraseSession.erased.length > 0) {
+        bootInkDirty = true;
+        pushUndoAction(page, {
+          type: 'erase-strokes',
+          items: strokeEraseSession.erased
+        });
+        dirtyPageIds.add(page.id);
+        updateToolbarUI();
+        saveCurrentPageNow();
+      }
+      strokeEraseSession = null;
+    } else if (currentStroke && page) {
+      if (currentStroke.tool === 'eraser') {
+        drawTailHalfSegment(committedCtx, currentStroke);
+        clearCanvas(activeCtx);
+      } else {
+        clearCanvas(activeCtx);
+        drawFullStroke(committedCtx, currentStroke);
+      }
+      currentStroke.bbox = computeStrokeBBox(currentStroke);
+      page.strokes.push(currentStroke);
+      page.strokeCount = page.strokes.length;
+      if (currentStroke.tool === 'pen') {
+        page.bounds = computePageBounds(page.strokes);
+      }
+      bootInkDirty = true;
+      pushUndoAction(page, { type: 'stroke', stroke: currentStroke });
+      dirtyPageIds.add(page.id);
+      updateToolbarUI();
+      saveCurrentPageNow();
+      currentStroke = null;
+    }
+
+    activePointerId = null;
+    activePointerType = null;
+    touchAnchor = null;
+    touchTravelSq = 0;
+    lastRenderedIndex = 0;
+  }
+
+  function shouldAcceptPointer(e) {
+    if (e.pointerType === 'pen') {
+      lastPenTime = performance.now();
+      // Apple Pencil ALWAYS preempts an active touch: discard stationary resting palm (<15px travel)
+      // or commit an intentional finger swipe immediately so Pencil is never locked out.
+      if (activePointerId !== null && activePointerType === 'touch') {
+        if (touchTravelSq < 225 || performance.now() - pointerStartTime < 350) {
+          cancelActiveStroke();
+        } else {
+          commitCurrentStrokeSync();
+        }
+      }
+    }
+
+    if (activePointerId !== null && e.pointerId !== activePointerId) {
+      return false;
+    }
+
+    if (e.pointerType === 'touch') {
+      if (state.penOnly) return false;
+      if (performance.now() - lastPenTime < 160) return false;
+      if ((e.width && e.width > 28) || (e.height && e.height > 28)) return false;
+    }
+
+    return true;
+  }
+
+  function extractPoint(ev) {
+    const rawP = normalizePressure(ev.pressure, ev.pointerType);
+    smoothedPressure = smoothedPressure * 0.6 + rawP * 0.4;
+    const world = screenToWorld(ev.clientX, ev.clientY);
+    return {
+      x: world.x,
+      y: world.y,
+      p: Math.round(smoothedPressure * 1000) / 1000
+    };
+  }
+
+  function flushPendingFrame() {
+    rafId = null;
+    if (pendingEvents.length === 0) return;
+
+    const list = pendingEvents;
+    pendingEvents = [];
+
+    if (state.tool === 'stroke-eraser' && strokeEraseSession) {
+      let lastPt = strokeEraseSession.lastPt;
+      for (let i = 0; i < list.length; i++) {
+        const pt = extractPoint(list[i]);
+        eraseStrokesAlongSegment(lastPt, pt);
+        lastPt = pt;
+      }
+      strokeEraseSession.lastPt = lastPt;
+      drawEraserCursor(lastPt.x, lastPt.y, getActiveEraserSize(), true);
+      return;
+    }
+
+    if (!currentStroke) return;
+
+    const minDistSq = currentStroke.tool === 'eraser' ? 1.5 : 1.1;
+    for (let i = 0; i < list.length; i++) {
+      const ev = list[i];
+      if (!Number.isFinite(ev.clientX) || !Number.isFinite(ev.clientY)) continue;
+      const pt = extractPoint(ev);
+      const last = currentStroke.points[currentStroke.points.length - 1];
+      const dx = pt.x - last.x;
+      const dy = pt.y - last.y;
+      if (dx * dx + dy * dy >= minDistSq) {
+        currentStroke.points.push(pt);
+      }
+    }
+
+    if (currentStroke.tool === 'eraser') {
+      drawIncremental(committedCtx, currentStroke);
+      const lastPt = currentStroke.points[currentStroke.points.length - 1];
+      drawEraserCursor(lastPt.x, lastPt.y, currentStroke.size, false);
+    } else {
+      drawIncremental(activeCtx, currentStroke);
+    }
+  }
+
+  function onPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!shouldAcceptPointer(e)) return;
+
+    if (state.drawerOpen) {
+      setDrawerOpen(false);
+    }
+
+    const page = currentPage();
+    if (!page || !page.loaded) return;
+
+    e.preventDefault();
+    activePointerId = e.pointerId;
+    activePointerType = e.pointerType;
+    pointerStartTime = performance.now();
+    touchAnchor = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+    touchTravelSq = 0;
+
+    try {
+      committedCanvas.setPointerCapture(e.pointerId);
+    } catch (_) {
+      // Safari/WebKit fallback relies on window-level move/up listeners
+    }
+
+    smoothedPressure = normalizePressure(e.pressure, e.pointerType);
+    const pt = extractPoint(e);
+
+    if (state.tool === 'stroke-eraser') {
+      strokeEraseSession = { erased: [], lastPt: pt };
+      eraseStrokesAlongSegment(pt, pt);
+      drawEraserCursor(pt.x, pt.y, getActiveEraserSize(), true);
+      return;
+    }
+
+    currentStroke = {
+      tool: state.tool === 'eraser' ? 'eraser' : 'pen',
+      color: state.color,
+      size: state.tool === 'eraser' ? getActiveEraserSize() : getActivePenSize(),
+      points: [pt],
+      bbox: null
+    };
+    lastRenderedIndex = 0;
+
+    if (currentStroke.tool === 'eraser') {
+      drawIncremental(committedCtx, currentStroke);
+      drawEraserCursor(pt.x, pt.y, currentStroke.size, false);
+    } else {
+      drawIncremental(activeCtx, currentStroke);
+    }
+  }
+
+  function onPointerMove(e) {
+    if (e.pointerId !== activePointerId) return;
+    if (!currentStroke && !strokeEraseSession) return;
+    e.preventDefault();
+
+    if (e.pointerType === 'pen') {
+      lastPenTime = performance.now();
+    } else if (e.pointerType === 'touch' && touchAnchor) {
+      const dx = e.clientX - touchAnchor.x;
+      const dy = e.clientY - touchAnchor.y;
+      const dSq = dx * dx + dy * dy;
+      if (dSq > touchTravelSq) touchTravelSq = dSq;
+    }
+
+    const coalesced =
+      typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+    if (coalesced && coalesced.length > 0) {
+      let pushed = 0;
+      for (let i = 0; i < coalesced.length; i++) {
+        const ce = coalesced[i];
+        if (
+          ce &&
+          Number.isFinite(ce.clientX) &&
+          Number.isFinite(ce.clientY) &&
+          !(ce.clientX === 0 && ce.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0))
+        ) {
+          pendingEvents.push(ce);
+          pushed++;
+        }
+      }
+      if (pushed === 0) pendingEvents.push(e);
+    } else {
+      pendingEvents.push(e);
+    }
+
+    if (state.tool === 'stroke-eraser') {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(flushPendingFrame);
+      }
+    } else {
+      // Immediate incremental draw on the current frame eliminates 1-frame vsync lag on iPadOS
+      flushPendingFrame();
+    }
+  }
+
+  function pushUndoAction(page, action) {
+    page.undoStack.push(action);
+    if (page.undoStack.length > MAX_UNDO_PER_PAGE) {
+      page.undoStack.shift();
+    }
+    page.redoStack.length = 0;
+  }
+
+  function finishPointer(e) {
+    if (e.pointerId !== activePointerId) return;
+    if (!currentStroke && !strokeEraseSession) {
+      activePointerId = null;
+      activePointerType = null;
+      return;
+    }
+
+    if (e.cancelable) e.preventDefault();
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    flushPendingFrame();
+
+    const page = currentPage();
+
+    if (e.type === 'pointercancel' && activePointerType === 'touch') {
+      if (currentStroke && currentStroke.points.length <= 3) {
+        cancelActiveStroke();
+        return;
+      }
+    }
+
+    if (strokeEraseSession) {
+      clearCanvas(activeCtx);
+      if (page && strokeEraseSession.erased.length > 0) {
+        bootInkDirty = true;
+        pushUndoAction(page, {
+          type: 'erase-strokes',
+          items: strokeEraseSession.erased
+        });
+        dirtyPageIds.add(page.id);
+        updateToolbarUI();
+        scheduleSaveCurrentPage();
+      }
+      strokeEraseSession = null;
+      activePointerId = null;
+      activePointerType = null;
+      touchAnchor = null;
+      touchTravelSq = 0;
+      return;
+    }
+
+    if (currentStroke && page) {
+      if (currentStroke.tool === 'eraser') {
+        drawTailHalfSegment(committedCtx, currentStroke);
+        clearCanvas(activeCtx);
+      } else {
+        clearCanvas(activeCtx);
+        drawFullStroke(committedCtx, currentStroke);
+      }
+
+      currentStroke.bbox = computeStrokeBBox(currentStroke);
+      page.strokes.push(currentStroke);
+      page.strokeCount = page.strokes.length;
+      if (currentStroke.tool === 'pen') {
+        page.bounds = computePageBounds(page.strokes);
+      }
+      bootInkDirty = true;
+      pushUndoAction(page, { type: 'stroke', stroke: currentStroke });
+      dirtyPageIds.add(page.id);
+
+      updateToolbarUI();
+      scheduleSaveCurrentPage();
+    }
+
+    currentStroke = null;
+    activePointerId = null;
+    activePointerType = null;
+    touchAnchor = null;
+    touchTravelSq = 0;
+    lastRenderedIndex = 0;
+  }
+
+  // --- Undo / Redo / Instant Clear ---
+  function undo() {
+    const page = currentPage();
+    if (!page || !page.loaded || page.undoStack.length === 0) return;
+
+    const action = page.undoStack.pop();
+    page.redoStack.push(action);
+
+    if (action.type === 'stroke') {
+      page.strokes.pop();
+    } else if (action.type === 'clear') {
+      page.strokes = action.prevStrokes.slice();
+    } else if (action.type === 'erase-strokes') {
+      for (let i = action.items.length - 1; i >= 0; i--) {
+        const item = action.items[i];
+        const idx = Math.min(item.index, page.strokes.length);
+        page.strokes.splice(idx, 0, item.stroke);
+      }
+    }
+
+    page.strokeCount = page.strokes.length;
+    page.bounds = computePageBounds(page.strokes);
+    dirtyPageIds.add(page.id);
+    updateViewTransform();
+    replayCurrentPage();
+    updateToolbarUI();
+    scheduleSaveCurrentPage();
+  }
+
+  function redo() {
+    const page = currentPage();
+    if (!page || !page.loaded || page.redoStack.length === 0) return;
+
+    const action = page.redoStack.pop();
+    page.undoStack.push(action);
+
+    if (action.type === 'stroke') {
+      page.strokes.push(action.stroke);
+      page.strokeCount = page.strokes.length;
+      if (action.stroke.tool === 'pen') {
+        page.bounds = computePageBounds(page.strokes);
+      }
+      drawFullStroke(committedCtx, action.stroke);
+    } else if (action.type === 'clear') {
+      page.strokes = [];
+      page.strokeCount = 0;
+      page.bounds = null;
+      updateViewTransform();
+      clearCanvas(committedCtx);
+    } else if (action.type === 'erase-strokes') {
+      for (let i = 0; i < action.items.length; i++) {
+        page.strokes.splice(action.items[i].index, 1);
+      }
+      page.strokeCount = page.strokes.length;
+      page.bounds = computePageBounds(page.strokes);
+      updateViewTransform();
+      replayCurrentPage();
+    }
+
+    dirtyPageIds.add(page.id);
+    updateToolbarUI();
+    scheduleSaveCurrentPage();
+  }
+
+  function clearCurrentPage() {
+    const page = currentPage();
+    if (!page || !page.loaded) return;
+
+    // Always restore Pen immediately after clearing so user can write next problem at once
+    state.tool = 'pen';
+
+    if (page.strokes.length === 0) {
+      updateToolbarUI();
+      return;
+    }
+
+    bootInkDirty = true;
+    pushUndoAction(page, {
+      type: 'clear',
+      prevStrokes: page.strokes.slice()
+    });
+    page.strokes = [];
+    page.strokeCount = 0;
+    page.bounds = null;
+    dirtyPageIds.add(page.id);
+
+    updateViewTransform();
+    clearCanvas(committedCtx);
+    clearCanvas(activeCtx);
+    updateToolbarUI();
+    saveCurrentPageNow();
+  }
+
+  // --- Page Navigation, Drawer, Delete & Restore ---
+  async function switchToPage(index) {
+    if (index < 0 || index >= state.pages.length) return;
+    if (index === state.currentIndex && currentPage()?.loaded) return;
+
+    const mySeq = ++switchSeq;
+    cancelActiveStroke();
+    flushPendingSave();
+
+    state.currentIndex = index;
+    const target = currentPage();
+    // Instant UI update for rapid page-flipping responsiveness
+    updatePageUI();
+
+    await ensurePageLoaded(target);
+    if (mySeq !== switchSeq || state.pages[state.currentIndex] !== target) return;
+
+    updateViewTransform();
+    replayCurrentPage();
+    updateToolbarUI();
+    updatePageUI();
+    saveMetaState();
+
+    if (state.drawerOpen) {
+      renderPageDrawer();
+    }
+  }
+
+  function addNewPage() {
+    cancelActiveStroke();
+    flushPendingSave();
+    bootInkDirty = true;
+
+    const newPage = createEmptyPage(state.pages.length);
+    state.pages.push(newPage);
+    state.currentIndex = state.pages.length - 1;
+    touchLRU(newPage.id);
+
+    // Synchronous visual update (< 1ms), non-blocking IDB save in background
+    updateViewTransform();
+    clearCanvas(committedCtx);
+    clearCanvas(activeCtx);
+    updateToolbarUI();
+    updatePageUI();
+
+    if (state.drawerOpen) {
+      renderPageDrawer();
+    }
+
+    if (hydrated) {
+      newPage.saveSeq++;
+      window.BoardDB.savePage(newPage)
+        .then(() => {
+          newPage.hasSavedData = true;
+          saveMetaState();
+        })
+        .catch(handleStorageError);
+    }
+  }
+
+  function showRestoreToast() {
+    if (restoreToastTimer) clearTimeout(restoreToastTimer);
+    restoreToast.hidden = false;
+    restoreToastTimer = setTimeout(() => {
+      restoreToastTimer = null;
+      restoreToast.hidden = true;
+    }, 6500);
+  }
+
+  function hideRestoreToast() {
+    if (restoreToastTimer) {
+      clearTimeout(restoreToastTimer);
+      restoreToastTimer = null;
+    }
+    restoreToast.hidden = true;
+  }
+
+  async function deletePageAt(index) {
+    if (index < 0 || index >= state.pages.length) return;
+
+    if (state.pages.length <= 1) {
+      if (index === 0) clearCurrentPage();
+      return;
+    }
+
+    const mySeq = ++switchSeq;
+    cancelActiveStroke();
+    flushPendingSave();
+    bootInkDirty = true;
+
+    const target = state.pages[index];
+    await ensurePageLoaded(target);
+    if (mySeq !== switchSeq) return;
+
+    const snapshot = {
+      page: {
+        id: target.id,
+        order: index,
+        strokeCount: target.strokes.length,
+        bounds: target.bounds ? { ...target.bounds } : null,
+        strokes: target.strokes.slice(),
+        loaded: true,
+        hasSavedData: true,
+        saveSeq: 0,
+        undoStack: target.undoStack.slice(),
+        redoStack: target.redoStack.slice()
+      },
+      index
+    };
+
+    deletedPagesStack.push(snapshot);
+    if (deletedPagesStack.length > MAX_DELETED_HISTORY) {
+      deletedPagesStack.shift();
+    }
+
+    state.pages.splice(index, 1);
+    dirtyPageIds.delete(target.id);
+    const lruIdx = loadedOrder.indexOf(target.id);
+    if (lruIdx !== -1) loadedOrder.splice(lruIdx, 1);
+
+    if (state.currentIndex > index) {
+      state.currentIndex--;
+    } else if (state.currentIndex >= state.pages.length) {
+      state.currentIndex = state.pages.length - 1;
+    }
+
+    updatePageUI();
+    showRestoreToast();
+
+    const active = currentPage();
+    await ensurePageLoaded(active);
+    if (mySeq !== switchSeq) return;
+
+    updateViewTransform();
+    replayCurrentPage();
+    updateToolbarUI();
+    updatePageUI();
+
+    if (state.drawerOpen) {
+      renderPageDrawer();
+    }
+
+    try {
+      await window.BoardDB.deletePage(target.id);
+      await window.BoardDB.savePageOrders(state.pages);
+      saveMetaState();
+    } catch (err) {
+      handleStorageError(err);
+    }
+  }
+
+  async function restoreDeletedPage() {
+    if (deletedPagesStack.length === 0) return;
+
+    const mySeq = ++switchSeq;
+    cancelActiveStroke();
+    flushPendingSave();
+    hideRestoreToast();
+
+    const entry = deletedPagesStack.pop();
+    const insertIdx = Math.max(0, Math.min(entry.index, state.pages.length));
+    const restored = entry.page;
+    restored.order = insertIdx;
+
+    state.pages.splice(insertIdx, 0, restored);
+    state.currentIndex = insertIdx;
+    touchLRU(restored.id);
+
+    updateViewTransform();
+    replayCurrentPage();
+    updateToolbarUI();
+    updatePageUI();
+
+    if (state.drawerOpen) {
+      renderPageDrawer();
+    }
+
+    try {
+      await window.BoardDB.savePage(restored);
+      await window.BoardDB.savePageOrders(state.pages);
+      if (mySeq === switchSeq) saveMetaState();
+      scheduleThumbnailUpdate(restored);
+    } catch (err) {
+      handleStorageError(err);
+    }
+  }
+
+  // --- Page Overview Drawer & Lightweight Thumbnails ---
+  function setDrawerOpen(open) {
+    state.drawerOpen = open;
+    pageDrawer.hidden = !open;
+    btnPageIndicator.setAttribute('aria-expanded', String(open));
+    if (open) {
+      renderPageDrawer();
+    }
+  }
+
+  function generateThumbnailDataUrl(page) {
+    if (!page || !page.strokes || page.strokes.length === 0) return null;
+    const w = 160;
+    const h = 120;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const viewW = Math.max(320, state.viewWidth || 1024);
+    const viewH = Math.max(240, state.viewHeight || 768);
+    const b = page.bounds;
+    const minX = b ? Math.min(0, b.minX - 12) : 0;
+    const minY = b ? Math.min(0, b.minY - 12) : 0;
+    const maxX = b ? Math.max(viewW, b.maxX + 12) : viewW;
+    const maxY = b ? Math.max(viewH, b.maxY + 12) : viewH;
+
+    const spanW = Math.max(1, maxX - minX);
+    const spanH = Math.max(1, maxY - minY);
+    const scale = Math.min((w - 8) / spanW, (h - 8) / spanH);
+    const offsetX = (w - spanW * scale) * 0.5 - minX * scale;
+    const offsetY = (h - spanH * scale) * 0.5 - minY * scale;
+
+    ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+    for (let i = 0; i < page.strokes.length; i++) {
+      const s = page.strokes[i];
+      if (s.tool === 'eraser') continue;
+      drawFullStroke(ctx, s);
+    }
+    return canvas.toDataURL('image/png');
+  }
+
+  function scheduleThumbnailUpdate(page) {
+    if (!page || !page.loaded) return;
+    if (thumbTimer) clearTimeout(thumbTimer);
+    const targetId = page.id;
+    thumbTimer = setTimeout(() => {
+      thumbTimer = null;
+      const p = state.pages.find((item) => item.id === targetId);
+      if (!p || !p.loaded) return;
+      const dataUrl = generateThumbnailDataUrl(p);
+      if (dataUrl) {
+        thumbCache.set(p.id, dataUrl);
+        window.BoardDB.saveThumbnail(p.id, dataUrl).catch(() => {});
+      } else {
+        thumbCache.delete(p.id);
+      }
+      if (state.drawerOpen) {
+        renderPageDrawer();
+      }
+    }, 260);
+  }
+
+  function renderPageDrawer() {
+    drawerTitle.textContent = `الصفحات (${state.pages.length})`;
+    btnRestoreDeleted.hidden = deletedPagesStack.length === 0;
+
+    pageGrid.textContent = '';
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < state.pages.length; i++) {
+      const p = state.pages[i];
+      const card = document.createElement('div');
+      card.className = 'page-card' + (i === state.currentIndex ? ' active' : '');
+      card.setAttribute('role', 'listitem');
+      card.dataset.index = String(i);
+
+      const preview = document.createElement('div');
+      const cachedThumb = thumbCache.get(p.id);
+      if (cachedThumb) {
+        const img = document.createElement('img');
+        img.className = 'page-thumb';
+        img.alt = `صفحة ${i + 1}`;
+        img.src = cachedThumb;
+        preview.appendChild(img);
+      } else if (p.strokeCount > 0) {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'page-thumb-empty';
+        placeholder.textContent = `${p.strokeCount} خط`;
+        preview.appendChild(placeholder);
+        window.BoardDB.loadThumbnail(p.id)
+          .then((url) => {
+            if (url) {
+              thumbCache.set(p.id, url);
+              if (state.drawerOpen && placeholder.isConnected) {
+                const img = document.createElement('img');
+                img.className = 'page-thumb';
+                img.alt = `صفحة ${i + 1}`;
+                img.src = url;
+                placeholder.replaceWith(img);
+              }
+            }
+          })
+          .catch(() => {});
+      } else {
+        const empty = document.createElement('div');
+        empty.className = 'page-thumb-empty';
+        empty.textContent = 'فارغة';
+        preview.appendChild(empty);
+      }
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'page-card-meta';
+
+      const numSpan = document.createElement('span');
+      numSpan.textContent = `${i + 1}`;
+      metaRow.appendChild(numSpan);
+
+      if (state.pages.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'page-card-del';
+        delBtn.title = `حذف صفحة ${i + 1}`;
+        delBtn.setAttribute('aria-label', `حذف صفحة ${i + 1}`);
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          deletePageAt(i);
+        });
+        metaRow.appendChild(delBtn);
+      }
+
+      card.appendChild(preview);
+      card.appendChild(metaRow);
+      card.addEventListener('click', () => {
+        setDrawerOpen(false);
+        switchToPage(i);
+      });
+      fragment.appendChild(card);
+    }
+
+    pageGrid.appendChild(fragment);
+  }
+
+  // --- Persistence ---
+  function scheduleSaveCurrentPage() {
+    if (!hydrated) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      saveCurrentPageNow();
+    }, 100);
+  }
+
+  function flushPendingSave() {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      saveCurrentPageNow();
+    }
+  }
+
+  function saveCurrentPageNow() {
+    if (!hydrated) return;
+    const page = currentPage();
+    if (!page || !page.loaded) return;
+    const seq = ++page.saveSeq;
+    const savedId = page.id;
+    window.BoardDB.savePage(page)
+      .then(() => {
+        page.hasSavedData = true;
+        if (page.saveSeq === seq) {
+          dirtyPageIds.delete(savedId);
+        }
+        if (storageAlertType === 'transient') {
+          storageAlertType = null;
+          storageAlert.hidden = true;
+        }
+        scheduleThumbnailUpdate(page);
+      })
+      .catch(handleStorageError);
+  }
+
+  function saveMetaState() {
+    writeQuickPrefs();
+    if (!hydrated) return;
+    const page = currentPage();
+    window.BoardDB.setMeta('appState', {
+      currentPageId: page ? page.id : null,
+      color: state.color,
+      penSizeIndex: state.penSizeIndex,
+      eraserSizeIndex: state.eraserSizeIndex,
+      penOnly: state.penOnly,
+      toolbarHidden: state.toolbarHidden
+    }).catch(handleStorageError);
+  }
+
+  // --- UI Synchronization ---
+  function updateToolbarUI() {
+    const eraserOn = isEraserActive();
+
+    colorBtns.forEach((btn) => {
+      const isSelected = state.tool === 'pen' && btn.dataset.color === state.color;
+      btn.classList.toggle('active', isSelected);
+    });
+
+    sizeGroup.classList.toggle('eraser-sizes', eraserOn);
+    const activeSizeIdx = eraserOn ? state.eraserSizeIndex : state.penSizeIndex;
+    const dotSizes = eraserOn ? ERASER_DOT_PX : PEN_DOT_PX;
+
+    sizeBtns.forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === activeSizeIdx);
+      const dot = sizeDots[idx];
+      if (dot) {
+        const px = dotSizes[idx];
+        dot.style.width = `${px}px`;
+        dot.style.height = `${px}px`;
+      }
+    });
+
+    btnSmartEraser.classList.toggle('active', state.tool === 'stroke-eraser');
+    btnSmartEraser.setAttribute('aria-pressed', String(state.tool === 'stroke-eraser'));
+
+    btnEraser.classList.toggle('active', state.tool === 'eraser');
+    btnEraser.setAttribute('aria-pressed', String(state.tool === 'eraser'));
+
+    btnPalm.classList.toggle('active', state.penOnly);
+    btnPalm.setAttribute('aria-pressed', String(state.penOnly));
+    btnPalm.title = state.penOnly
+      ? 'وضع القلم فقط (مفعّل — اضغط لتفعيل الإصبع)'
+      : 'الكتابة بالقلم والإصبع (اضغط للقلم فقط)';
+
+    toolbar.hidden = state.toolbarHidden;
+    btnShowBar.hidden = !state.toolbarHidden;
+
+    const page = currentPage();
+    btnUndo.disabled = !page || !page.loaded || page.undoStack.length === 0;
+    btnRedo.disabled = !page || !page.loaded || page.redoStack.length === 0;
+  }
+
+  function updatePageUI() {
+    const total = state.pages.length;
+    const current = state.currentIndex + 1;
+    pageIndicator.textContent = `${current} / ${total}`;
+    btnPrevPage.disabled = state.currentIndex <= 0;
+    btnNextPage.disabled = state.currentIndex >= total - 1;
+    btnDeletePage.title = total <= 1 ? 'مسح الصفحة' : 'حذف هذه الصفحة';
+  }
+
+  // --- Event Binding ---
+  committedCanvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', finishPointer);
+  window.addEventListener('pointercancel', finishPointer);
+
+  // Prevent iOS Safari zoom/scroll/bounce on board surface only
+  ['touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+    boardContainer.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+  });
+
+  colorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bootPrefsDirty = true;
+      state.color = btn.dataset.color;
+      state.tool = 'pen';
+      updateToolbarUI();
+      saveMetaState();
+    });
+  });
+
+  sizeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bootPrefsDirty = true;
+      const idx = Number(btn.dataset.index);
+      if (isEraserActive()) {
+        state.eraserSizeIndex = idx;
+      } else {
+        state.penSizeIndex = idx;
+      }
+      updateToolbarUI();
+      saveMetaState();
+    });
+  });
+
+  btnSmartEraser.addEventListener('click', () => {
+    state.tool = state.tool === 'stroke-eraser' ? 'pen' : 'stroke-eraser';
+    updateToolbarUI();
+  });
+
+  btnEraser.addEventListener('click', () => {
+    state.tool = state.tool === 'eraser' ? 'pen' : 'eraser';
+    updateToolbarUI();
+  });
+
+  btnUndo.addEventListener('click', undo);
+  btnRedo.addEventListener('click', redo);
+
+  btnPalm.addEventListener('click', () => {
+    bootPrefsDirty = true;
+    state.penOnly = !state.penOnly;
+    if (!state.penOnly) {
+      lastPenTime = 0;
+    }
+    updateToolbarUI();
+    saveMetaState();
+  });
+
+  btnHideBar.addEventListener('click', () => {
+    bootPrefsDirty = true;
+    state.toolbarHidden = true;
+    updateToolbarUI();
+    saveMetaState();
+  });
+
+  btnShowBar.addEventListener('click', () => {
+    bootPrefsDirty = true;
+    state.toolbarHidden = false;
+    updateToolbarUI();
+    saveMetaState();
+  });
+
+  btnClear.addEventListener('click', clearCurrentPage);
+
+  btnPrevPage.addEventListener('click', () => switchToPage(state.currentIndex - 1));
+  btnNextPage.addEventListener('click', () => switchToPage(state.currentIndex + 1));
+  btnAddPage.addEventListener('click', addNewPage);
+  btnDeletePage.addEventListener('click', () => deletePageAt(state.currentIndex));
+
+  btnPageIndicator.addEventListener('click', () => {
+    setDrawerOpen(!state.drawerOpen);
+  });
+  btnCloseDrawer.addEventListener('click', () => setDrawerOpen(false));
+  btnRestoreDeleted.addEventListener('click', restoreDeletedPage);
+  btnRestoreToast.addEventListener('click', restoreDeletedPage);
+  btnDismissRestore.addEventListener('click', hideRestoreToast);
+  btnDismissStorage.addEventListener('click', () => {
+    storageAlertType = null;
+    storageAlert.hidden = true;
+  });
+
+  window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(resizeCanvases, 60);
+  });
+
+  window.addEventListener('blur', () => {
+    commitCurrentStrokeSync();
+    flushPendingSave();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      redo();
+    } else if (e.key === 'Escape' && state.drawerOpen) {
+      setDrawerOpen(false);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      commitCurrentStrokeSync();
+      flushPendingSave();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    commitCurrentStrokeSync();
+    flushPendingSave();
+  });
+
+  // --- Immediate 0ms Optimistic Boot + Background IndexedDB Hydration ---
+  function initImmediate() {
+    const quick = readQuickPrefs();
+    if (quick) {
+      if (typeof quick.color === 'string') state.color = quick.color;
+      if (Number.isInteger(quick.penSizeIndex)) state.penSizeIndex = quick.penSizeIndex;
+      if (Number.isInteger(quick.eraserSizeIndex)) state.eraserSizeIndex = quick.eraserSizeIndex;
+      if (typeof quick.penOnly === 'boolean') state.penOnly = quick.penOnly;
+      if (typeof quick.toolbarHidden === 'boolean') state.toolbarHidden = quick.toolbarHidden;
+    }
+
+    const bootPage = createEmptyPage(0);
+    state.pages = [bootPage];
+    state.currentIndex = 0;
+    touchLRU(bootPage.id);
+
+    resizeCanvases();
+    updateToolbarUI();
+    updatePageUI();
+  }
+
+  async function hydrateFromDB() {
+    window.BoardDB.requestPersistence();
+
+    try {
+      const [pagesMeta, meta] = await Promise.all([
+        window.BoardDB.loadPagesMeta(),
+        window.BoardDB.getMeta('appState')
+      ]);
+
+      if (!bootPrefsDirty && meta) {
+        if (typeof meta.color === 'string') state.color = meta.color;
+        if (Number.isInteger(meta.penSizeIndex)) state.penSizeIndex = meta.penSizeIndex;
+        if (Number.isInteger(meta.eraserSizeIndex)) state.eraserSizeIndex = meta.eraserSizeIndex;
+        if (typeof meta.penOnly === 'boolean') state.penOnly = meta.penOnly;
+        if (typeof meta.toolbarHidden === 'boolean') state.toolbarHidden = meta.toolbarHidden;
+      }
+
+      if (pagesMeta && pagesMeta.length > 0) {
+        const restoredPages = pagesMeta.map((p, idx) => ({
+          id: p.id,
+          order: idx,
+          strokeCount: p.strokeCount || 0,
+          bounds: p.bounds || null,
+          strokes: null,
+          loaded: false,
+          hasSavedData: true,
+          saveSeq: 0,
+          undoStack: [],
+          redoStack: []
+        }));
+
+        if (bootInkDirty) {
+          // Preserve everything the user already drew during delayed IDB open!
+          const bootPages = state.pages.filter((p) => p.strokes.length > 0 || state.pages.length > 1);
+          if (bootPages.length > 0) {
+            const activeBootPage = currentPage();
+            const bootCurIdx = Math.max(0, bootPages.indexOf(activeBootPage));
+            state.pages = restoredPages.concat(bootPages);
+            for (let i = 0; i < state.pages.length; i++) {
+              state.pages[i].order = i;
+            }
+            state.currentIndex = restoredPages.length + bootCurIdx;
+            hydrated = true;
+            updatePageUI();
+            updateToolbarUI();
+
+            for (let i = 0; i < bootPages.length; i++) {
+              await window.BoardDB.savePage(bootPages[i]);
+            }
+            saveMetaState();
+          } else {
+            let targetIdx = 0;
+            if (meta && meta.currentPageId) {
+              const foundIdx = restoredPages.findIndex((p) => p.id === meta.currentPageId);
+              targetIdx = foundIdx >= 0 ? foundIdx : 0;
+            }
+            await ensurePageLoaded(restoredPages[targetIdx]);
+            state.pages = restoredPages;
+            state.currentIndex = targetIdx;
+            updateViewTransform();
+            replayCurrentPage();
+            hydrated = true;
+            updateToolbarUI();
+            updatePageUI();
+            writeQuickPrefs();
+          }
+        } else {
+          let targetIdx = 0;
+          if (meta && meta.currentPageId) {
+            const foundIdx = restoredPages.findIndex((p) => p.id === meta.currentPageId);
+            targetIdx = foundIdx >= 0 ? foundIdx : 0;
+          }
+
+          // Load target page content BEFORE swapping state.pages so currentPage().loaded is never false
+          await ensurePageLoaded(restoredPages[targetIdx]);
+
+          if (bootInkDirty) {
+            const bootPages = state.pages.filter((p) => p.strokes.length > 0 || state.pages.length > 1);
+            const activeBootPage = currentPage();
+            const bootCurIdx = Math.max(0, bootPages.indexOf(activeBootPage));
+            state.pages = restoredPages.concat(bootPages);
+            for (let i = 0; i < state.pages.length; i++) {
+              state.pages[i].order = i;
+            }
+            state.currentIndex = restoredPages.length + bootCurIdx;
+            hydrated = true;
+            updatePageUI();
+            updateToolbarUI();
+            for (let i = 0; i < bootPages.length; i++) {
+              await window.BoardDB.savePage(bootPages[i]);
+            }
+            saveMetaState();
+          } else {
+            state.pages = restoredPages;
+            state.currentIndex = targetIdx;
+            updateViewTransform();
+            replayCurrentPage();
+            hydrated = true;
+            updateToolbarUI();
+            updatePageUI();
+            writeQuickPrefs();
+          }
+        }
+      } else {
+        hydrated = true;
+        if (bootInkDirty) {
+          for (let i = 0; i < state.pages.length; i++) {
+            state.pages[i].order = i;
+            await window.BoardDB.savePage(state.pages[i]);
+          }
+          saveMetaState();
+        }
+      }
+    } catch (err) {
+      hydrated = true;
+      handleStorageError(err);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && navigator.onLine) {
+              reg.update().catch(() => {});
+            }
+          });
+        })
+        .catch(() => {});
+    }
+  }
+
+  initImmediate();
+  hydrateFromDB();
+})();</script>
+</body>
+</html>
