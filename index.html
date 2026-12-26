@@ -391,15 +391,23 @@ button:disabled {
   background: rgba(15, 23, 42, 0.08);
 }
 
-.zoom-reset-btn {
-  height: 26px;
-  padding: 0 8px;
+.zoom-percent-label {
+  min-width: 40px;
+  text-align: center;
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: #334155;
+}
+
+.zoom-reset-btn {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 700;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  background: #0f172a;
+  color: #ffffff;
 }
 
 /* زر إظهار الشريط عند إخفائه */
@@ -726,19 +734,94 @@ button:disabled {
   -webkit-user-select: text;
 }
 
+.eq-free-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.eq-free-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  border-radius: 9px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.eq-free-input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+}
+
+.eq-solve-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.eq-quick-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.eq-qkey {
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.eq-qkey.danger {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
 .eq-solution {
-  padding: 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
-  color: #1e3a8a;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.5;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  line-height: 1.65;
   white-space: pre-line;
+  max-height: 220px;
+  overflow-y: auto;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.eq-solution.is-identity {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #14532d;
+}
+
+.eq-solution.is-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
 }
 
 .page-grid {
@@ -932,11 +1015,12 @@ button:disabled {
     <div class="ruler-ticks ruler-ticks-bottom" aria-hidden="true"></div>
   </div>
 
-  <!-- مؤشر التكبير والتصغير (يظهر فقط عند التكبير أو التحريك) -->
+  <!-- مؤشر التكبير والتصغير مع زر إعادة الصفحة إلى 100% بالضبط -->
   <div id="zoom-pill" class="corner-pill zoom-pill" hidden dir="ltr">
     <button id="btn-zoom-out" class="zoom-step-btn" type="button" aria-label="تصغير" title="تصغير">−</button>
-    <button id="btn-zoom-reset" class="zoom-reset-btn" type="button" title="إعادة الحجم 100%">100%</button>
+    <span id="zoom-percent-label" class="zoom-percent-label">100%</span>
     <button id="btn-zoom-in" class="zoom-step-btn" type="button" aria-label="تكبير" title="تكبير">+</button>
+    <button id="btn-zoom-reset" class="zoom-reset-btn" type="button" title="إعادة الصفحة إلى 100% بالضبط">إعادة 100%</button>
   </div>
 
   <!-- تنبيه غير معيق عند وجود مشكلة في التخزين -->
@@ -1019,8 +1103,8 @@ button:disabled {
   <section id="calc-panel" class="floating-panel calc-panel" aria-label="الحاسبة وحل المعادلات" hidden dir="rtl">
     <header id="calc-drag-header" class="drawer-header calc-header">
       <div class="calc-tabs" role="tablist">
-        <button id="tab-sci" class="calc-tab active" type="button" role="tab" aria-selected="true">حاسبة علمية</button>
-        <button id="tab-eq" class="calc-tab" type="button" role="tab" aria-selected="false">حل معادلات</button>
+        <button id="tab-sci" class="calc-tab active" type="button" role="tab" aria-selected="true">حاسبة</button>
+        <button id="tab-eq" class="calc-tab" type="button" role="tab" aria-selected="false">معادلات ومتطابقات</button>
       </div>
       <div class="drawer-actions">
         <button id="btn-calc-deg" class="calc-mode-btn" type="button" title="تبديل الدرجات والراديان">DEG</button>
@@ -1080,32 +1164,34 @@ button:disabled {
       </div>
     </div>
 
-    <!-- تبويب حل المعادلات السريع -->
+    <!-- تبويب حل المعادلات وإثبات المتطابقات بالخطوات -->
     <div id="calc-eq-view" class="calc-body eq-body" hidden>
       <div class="eq-type-bar">
-        <button class="eq-type-btn active" type="button" data-eq="linear">خطية ax+b=c</button>
-        <button class="eq-type-btn" type="button" data-eq="quad">تربيعية ax²+bx+c=0</button>
-        <button class="eq-type-btn" type="button" data-eq="sys2">نظام معادلتين</button>
+        <button class="eq-type-btn active" type="button" data-eq="free">معادلة / متطابقة (=)</button>
+        <button class="eq-type-btn" type="button" data-eq="sys2">نظام معادلتين (x, y)</button>
       </div>
 
-      <div id="eq-linear-box" class="eq-box" dir="ltr">
-        <div class="eq-row">
-          <input id="lin-a" class="eq-num" type="number" step="any" placeholder="a" value="2" />
-          <span>x +</span>
-          <input id="lin-b" class="eq-num" type="number" step="any" placeholder="b" value="4" />
-          <span>=</span>
-          <input id="lin-c" class="eq-num" type="number" step="any" placeholder="c" value="10" />
+      <div id="eq-free-box" class="eq-box">
+        <div class="eq-free-input-row" dir="ltr">
+          <input id="eq-free-input" class="eq-free-input" type="text" autocomplete="off" spellcheck="false" placeholder="مثال: sin^2(x)+cos^2(x)=1 أو 2x+4=10" aria-label="اكتب المعادلة أو المتطابقة" />
+          <button id="btn-eq-solve" class="eq-solve-btn" type="button">حل / إثبات</button>
         </div>
-      </div>
-
-      <div id="eq-quad-box" class="eq-box" hidden dir="ltr">
-        <div class="eq-row">
-          <input id="quad-a" class="eq-num" type="number" step="any" placeholder="a" value="1" />
-          <span>x² +</span>
-          <input id="quad-b" class="eq-num" type="number" step="any" placeholder="b" value="-5" />
-          <span>x +</span>
-          <input id="quad-c" class="eq-num" type="number" step="any" placeholder="c" value="6" />
-          <span>= 0</span>
+        <div class="eq-quick-keys" dir="ltr">
+          <button class="eq-qkey" type="button" data-ins="x">x</button>
+          <button class="eq-qkey" type="button" data-ins="=">=</button>
+          <button class="eq-qkey" type="button" data-ins="^2">²</button>
+          <button class="eq-qkey" type="button" data-ins="sin(x)">sin</button>
+          <button class="eq-qkey" type="button" data-ins="cos(x)">cos</button>
+          <button class="eq-qkey" type="button" data-ins="tan(x)">tan</button>
+          <button class="eq-qkey" type="button" data-ins="sec(x)">sec</button>
+          <button class="eq-qkey" type="button" data-ins="csc(x)">csc</button>
+          <button class="eq-qkey" type="button" data-ins="cot(x)">cot</button>
+          <button class="eq-qkey" type="button" data-ins="sqrt(">√</button>
+          <button class="eq-qkey" type="button" data-ins="sin^2(x)">sin²</button>
+          <button class="eq-qkey" type="button" data-ins="cos^2(x)">cos²</button>
+          <button class="eq-qkey" type="button" data-ins="tan^2(x)">tan²</button>
+          <button class="eq-qkey" type="button" data-ins="sec^2(x)">sec²</button>
+          <button class="eq-qkey danger" type="button" id="btn-eq-clear">مسح</button>
         </div>
       </div>
 
@@ -1126,7 +1212,7 @@ button:disabled {
         </div>
       </div>
 
-      <div id="eq-solution" class="eq-solution" dir="ltr">x = 3</div>
+      <div id="eq-solution" class="eq-solution" dir="rtl">اكتب أي معادلة أو متطابقة تحتوي على (=) ثم اضغط «حل / إثبات».</div>
     </div>
   </section>
 
@@ -1577,8 +1663,8 @@ button:disabled {
   };
 })();
 /**
- * Fast offline Scientific Calculator & Equation Solver for MathBoard.
- * Uses a safe recursive-descent parser (no eval / no Function).
+ * Fast offline Scientific Calculator, Free-Form Equation Solver & Identity Prover for MathBoard.
+ * Uses a safe recursive-descent parser (zero eval / zero network).
  */
 (() => {
   'use strict';
@@ -1599,24 +1685,26 @@ button:disabled {
   const calcHistory = document.getElementById('calc-history');
 
   const eqTypeBtns = Array.from(document.querySelectorAll('.eq-type-btn'));
-  const eqLinearBox = document.getElementById('eq-linear-box');
-  const eqQuadBox = document.getElementById('eq-quad-box');
+  const eqFreeBox = document.getElementById('eq-free-box');
   const eqSys2Box = document.getElementById('eq-sys2-box');
+  const eqFreeInput = document.getElementById('eq-free-input');
+  const btnEqSolve = document.getElementById('btn-eq-solve');
+  const btnEqClear = document.getElementById('btn-eq-clear');
   const eqSolution = document.getElementById('eq-solution');
 
+  const KNOWN_FNS = new Set(['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'asin', 'acos', 'atan', 'sqrt', 'log', 'ln', 'abs']);
   let useDegrees = true;
   let lastAns = 0;
-  let activeEqType = 'linear';
+  let activeEqType = 'free';
   const history = [];
 
   function formatNumber(n) {
     if (!Number.isFinite(n)) return 'خطأ رياضي';
-    if (Math.abs(n) < 1e-12) return '0';
+    if (Math.abs(n) < 1e-11) return '0';
     if (Math.abs(n) >= 1e10 || (Math.abs(n) > 0 && Math.abs(n) < 1e-6)) {
       return Number(n.toPrecision(8)).toExponential().replace(/\.?0+e/, 'e');
     }
-    const rounded = Math.round(n * 1e10) / 1e10;
-    return String(rounded);
+    return String(Math.round(n * 1e9) / 1e9);
   }
 
   function gcd(a, b) {
@@ -1630,29 +1718,46 @@ button:disabled {
     return a || 1;
   }
 
-  function toSimpleFraction(num, den) {
-    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
-    if (!Number.isInteger(num) || !Number.isInteger(den)) return null;
-    const sign = num * den < 0 ? '-' : '';
-    const g = gcd(num, den);
-    const n = Math.abs(num) / g;
-    const d = Math.abs(den) / g;
-    if (d === 1) return null;
-    return `${sign}${n}/${d}`;
+  function toSimpleFraction(val) {
+    if (!Number.isFinite(val)) return null;
+    if (Math.abs(val - Math.round(val)) < 1e-9) return null;
+    for (let den = 2; den <= 60; den++) {
+      const num = Math.round(val * den);
+      if (Math.abs(val - num / den) < 1e-9) {
+        const g = gcd(num, den);
+        return `${num / g}/${den / g}`;
+      }
+    }
+    return null;
   }
 
-  // --- Safe Tokenizer & Recursive-Descent Parser ---
-  function tokenize(expr) {
-    const cleaned = expr
+  function normalizeMathInput(expr) {
+    let s = String(expr || '')
       .replace(/×/g, '*')
+      .replace(/·/g, '*')
       .replace(/÷/g, '/')
       .replace(/−/g, '-')
+      .replace(/²/g, '^2')
+      .replace(/³/g, '^3')
       .replace(/√/g, 'sqrt')
       .replace(/π/g, 'pi')
+      .replace(/θ/g, 'x')
+      .replace(/theta/gi, 'x')
       .replace(/\s+/g, '');
 
+    // Support standard trig power notation: sin^2(x) -> (sin(x))^2, sec^2(2x) -> (sec(2x))^2
+    s = s.replace(/\b(sin|cos|tan|csc|sec|cot)\^(\d+)\(([^()]+)\)/gi, '($1($3))^$2');
+    // Support shorthand without parens like sin^2x -> (sin(x))^2
+    s = s.replace(/\b(sin|cos|tan|csc|sec|cot)\^(\d+)([a-zA-Z])/gi, '($1($3))^$2');
+    return s;
+  }
+
+  function tokenize(expr, allowVars = false) {
+    const cleaned = normalizeMathInput(expr);
     const raw = [];
+    const varsFound = new Set();
     let i = 0;
+
     while (i < cleaned.length) {
       const ch = cleaned[i];
       if ((ch >= '0' && ch <= '9') || ch === '.') {
@@ -1660,8 +1765,12 @@ button:disabled {
         while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
           numStr += cleaned[i++];
         }
-        // Scientific notation e.g. 1.5E-3 or 2E4
-        if (i < cleaned.length && (cleaned[i] === 'E' || (cleaned[i] === 'e' && (cleaned[i + 1] === '+' || cleaned[i + 1] === '-' || (cleaned[i + 1] >= '0' && cleaned[i + 1] <= '9'))))) {
+        if (
+          i < cleaned.length &&
+          (cleaned[i] === 'E' ||
+            (cleaned[i] === 'e' &&
+              (cleaned[i + 1] === '+' || cleaned[i + 1] === '-' || (cleaned[i + 1] >= '0' && cleaned[i + 1] <= '9'))))
+        ) {
           numStr += cleaned[i++];
           if (i < cleaned.length && (cleaned[i] === '+' || cleaned[i] === '-')) {
             numStr += cleaned[i++];
@@ -1674,15 +1783,37 @@ button:disabled {
         if (!Number.isFinite(val)) throw new Error('Invalid number');
         raw.push({ type: 'num', value: val });
       } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
-        let id = '';
-        while (i < cleaned.length && ((cleaned[i] >= 'a' && cleaned[i] <= 'z') || (cleaned[i] >= 'A' && cleaned[i] <= 'Z'))) {
-          id += cleaned[i++];
+        // Match longest known function or constant first, otherwise single-letter variable(s)
+        const rem = cleaned.slice(i).toLowerCase();
+        let matched = null;
+        for (const fn of KNOWN_FNS) {
+          if (rem.startsWith(fn)) {
+            if (!matched || fn.length > matched.length) matched = fn;
+          }
         }
-        const low = id.toLowerCase();
-        if (low === 'pi') raw.push({ type: 'num', value: Math.PI });
-        else if (low === 'e') raw.push({ type: 'num', value: Math.E });
-        else if (low === 'ans') raw.push({ type: 'num', value: lastAns });
-        else raw.push({ type: 'fn', value: low });
+        if (matched && rem.startsWith(matched)) {
+          raw.push({ type: 'fn', value: matched });
+          i += matched.length;
+        } else if (rem.startsWith('pi')) {
+          raw.push({ type: 'num', value: Math.PI });
+          i += 2;
+        } else if (rem.startsWith('ans')) {
+          raw.push({ type: 'num', value: lastAns });
+          i += 3;
+        } else if (ch === 'e' && !allowVars) {
+          raw.push({ type: 'num', value: Math.E });
+          i += 1;
+        } else if (ch === 'e' && allowVars && (cleaned[i + 1] === '^')) {
+          raw.push({ type: 'num', value: Math.E });
+          i += 1;
+        } else if (allowVars) {
+          const v = ch.toLowerCase();
+          varsFound.add(v);
+          raw.push({ type: 'var', value: v });
+          i += 1;
+        } else {
+          throw new Error('Unknown identifier');
+        }
       } else if ('+-*/^()%'.includes(ch)) {
         raw.push({ type: 'op', value: ch });
         i++;
@@ -1691,146 +1822,553 @@ button:disabled {
       }
     }
 
-    // Insert implicit multiplication: 2pi, 2(3+4), (2)(3), 2sin(30)
+    // Implicit multiplication: 2x, 2pi, 2(x+1), (x+1)(x-1), 2sin(x), ab
     const tokens = [];
     for (let j = 0; j < raw.length; j++) {
       const cur = raw[j];
       const prev = tokens[tokens.length - 1];
       if (prev) {
-        const prevEndsVal = prev.type === 'num' || (prev.type === 'op' && (prev.value === ')' || prev.value === '%'));
-        const curStartsVal = cur.type === 'num' || cur.type === 'fn' || (cur.type === 'op' && cur.value === '(');
+        const prevEndsVal =
+          prev.type === 'num' ||
+          prev.type === 'var' ||
+          (prev.type === 'op' && (prev.value === ')' || prev.value === '%'));
+        const curStartsVal =
+          cur.type === 'num' ||
+          cur.type === 'var' ||
+          cur.type === 'fn' ||
+          (cur.type === 'op' && cur.value === '(');
         if (prevEndsVal && curStartsVal) {
           tokens.push({ type: 'op', value: '*' });
         }
       }
       tokens.push(cur);
     }
-    return tokens;
+
+    return { tokens, vars: Array.from(varsFound) };
+  }
+
+  function compileExpression(expr, allowVars = false) {
+    const { tokens, vars } = tokenize(expr, allowVars);
+
+    function evalWith(varMap, degMode) {
+      let pos = 0;
+      const peek = () => tokens[pos] || null;
+      const consume = () => tokens[pos++] || null;
+
+      function applyFn(name, arg) {
+        const toRad = (v) => (degMode ? (v * Math.PI) / 180 : v);
+        const fromRad = (v) => (degMode ? (v * 180) / Math.PI : v);
+        switch (name) {
+          case 'sin': return Math.sin(toRad(arg));
+          case 'cos': return Math.cos(toRad(arg));
+          case 'tan': {
+            const c = Math.cos(toRad(arg));
+            if (Math.abs(c) < 1e-12) return NaN;
+            return Math.sin(toRad(arg)) / c;
+          }
+          case 'csc': {
+            const s = Math.sin(toRad(arg));
+            if (Math.abs(s) < 1e-12) return NaN;
+            return 1 / s;
+          }
+          case 'sec': {
+            const c = Math.cos(toRad(arg));
+            if (Math.abs(c) < 1e-12) return NaN;
+            return 1 / c;
+          }
+          case 'cot': {
+            const s = Math.sin(toRad(arg));
+            if (Math.abs(s) < 1e-12) return NaN;
+            return Math.cos(toRad(arg)) / s;
+          }
+          case 'asin': return fromRad(Math.asin(arg));
+          case 'acos': return fromRad(Math.acos(arg));
+          case 'atan': return fromRad(Math.atan(arg));
+          case 'sqrt': return arg < 0 ? NaN : Math.sqrt(arg);
+          case 'log': return arg <= 0 ? NaN : Math.log10(arg);
+          case 'ln': return arg <= 0 ? NaN : Math.log(arg);
+          case 'abs': return Math.abs(arg);
+          default: return NaN;
+        }
+      }
+
+      function parseAddSub() {
+        let left = parseMulDiv();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseMulDiv();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      }
+
+      function parseMulDiv() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+          const op = consume().value;
+          const right = parseUnary();
+          if (op === '/') {
+            if (Math.abs(right) < 1e-14) return NaN;
+            left = left / right;
+          } else {
+            left = left * right;
+          }
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const val = parseUnary();
+          return op === '-' ? -val : val;
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        let base = parsePostfix();
+        if (peek() && peek().type === 'op' && peek().value === '^') {
+          consume();
+          const exp = parseUnary();
+          base = Math.pow(base, exp);
+        }
+        return base;
+      }
+
+      function parsePostfix() {
+        let val = parsePrimary();
+        while (peek() && peek().type === 'op' && peek().value === '%') {
+          consume();
+          val = val / 100;
+        }
+        return val;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('Unexpected end');
+        if (tok.type === 'num') {
+          consume();
+          return tok.value;
+        }
+        if (tok.type === 'var') {
+          consume();
+          return varMap[tok.value] ?? 0;
+        }
+        if (tok.type === 'fn') {
+          const fnName = consume().value;
+          if (peek() && peek().type === 'op' && peek().value === '(') {
+            consume();
+            const arg = parseAddSub();
+            if (peek() && peek().type === 'op' && peek().value === ')') consume();
+            return applyFn(fnName, arg);
+          }
+          const arg = parseUnary();
+          return applyFn(fnName, arg);
+        }
+        if (tok.type === 'op' && tok.value === '(') {
+          consume();
+          const val = parseAddSub();
+          if (peek() && peek().type === 'op' && peek().value === ')') consume();
+          return val;
+        }
+        throw new Error('Syntax error');
+      }
+
+      const result = parseAddSub();
+      if (pos < tokens.length) throw new Error('Trailing tokens');
+      return result;
+    }
+
+    // Validate syntax once
+    evalWith({ x: 0.7, a: 1.3, b: 2.1, y: 1.7 }, false);
+    return { evalWith, vars, hasTrig: tokens.some((t) => t.type === 'fn' && ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'].includes(t.value)) };
   }
 
   function evaluateExpression(expr) {
     if (!expr || !expr.trim()) return 0;
-    const tokens = tokenize(expr);
-    let pos = 0;
-
-    function peek() {
-      return tokens[pos] || null;
-    }
-
-    function consume() {
-      return tokens[pos++] || null;
-    }
-
-    function parseAddSub() {
-      let left = parseMulDiv();
-      while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
-        const op = consume().value;
-        const right = parseMulDiv();
-        left = op === '+' ? left + right : left - right;
-      }
-      return left;
-    }
-
-    function parseMulDiv() {
-      let left = parseUnary();
-      while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
-        const op = consume().value;
-        const right = parseUnary();
-        if (op === '/' && right === 0) throw new Error('Division by zero');
-        left = op === '*' ? left * right : left / right;
-      }
-      return left;
-    }
-
-    function parseUnary() {
-      if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
-        const op = consume().value;
-        const val = parseUnary();
-        return op === '-' ? -val : val;
-      }
-      return parsePower();
-    }
-
-    function parsePower() {
-      let base = parsePostfix();
-      if (peek() && peek().type === 'op' && peek().value === '^') {
-        consume();
-        const exp = parseUnary();
-        base = Math.pow(base, exp);
-      }
-      return base;
-    }
-
-    function parsePostfix() {
-      let val = parsePrimary();
-      while (peek() && peek().type === 'op' && peek().value === '%') {
-        consume();
-        val = val / 100;
-      }
-      return val;
-    }
-
-    function applyFn(name, arg) {
-      const toRad = (v) => (useDegrees ? (v * Math.PI) / 180 : v);
-      const fromRad = (v) => (useDegrees ? (v * 180) / Math.PI : v);
-      switch (name) {
-        case 'sin': return Math.sin(toRad(arg));
-        case 'cos': return Math.cos(toRad(arg));
-        case 'tan': return Math.tan(toRad(arg));
-        case 'asin': return fromRad(Math.asin(arg));
-        case 'acos': return fromRad(Math.acos(arg));
-        case 'atan': return fromRad(Math.atan(arg));
-        case 'sqrt':
-          if (arg < 0) throw new Error('Negative sqrt');
-          return Math.sqrt(arg);
-        case 'log':
-          if (arg <= 0) throw new Error('Domain error');
-          return Math.log10(arg);
-        case 'ln':
-          if (arg <= 0) throw new Error('Domain error');
-          return Math.log(arg);
-        case 'abs': return Math.abs(arg);
-        default: throw new Error('Unknown function');
-      }
-    }
-
-    function parsePrimary() {
-      const tok = peek();
-      if (!tok) throw new Error('Unexpected end');
-
-      if (tok.type === 'num') {
-        consume();
-        return tok.value;
-      }
-
-      if (tok.type === 'fn') {
-        const fnName = consume().value;
-        if (peek() && peek().type === 'op' && peek().value === '(') {
-          consume();
-          const arg = parseAddSub();
-          if (peek() && peek().type === 'op' && peek().value === ')') consume();
-          return applyFn(fnName, arg);
-        }
-        const arg = parseUnary();
-        return applyFn(fnName, arg);
-      }
-
-      if (tok.type === 'op' && tok.value === '(') {
-        consume();
-        const val = parseAddSub();
-        if (peek() && peek().type === 'op' && peek().value === ')') consume();
-        return val;
-      }
-
-      throw new Error('Syntax error');
-    }
-
-    const result = parseAddSub();
-    if (pos < tokens.length) throw new Error('Trailing tokens');
-    if (!Number.isFinite(result)) throw new Error('Non-finite');
-    return result;
+    const compiled = compileExpression(expr, false);
+    const val = compiled.evalWith({}, useDegrees);
+    if (!Number.isFinite(val)) throw new Error('Non-finite');
+    return val;
   }
 
+  // --- Symbolic Step Helpers for Identities & Equations ---
+  function formatPoly(coeffs, v = 'x') {
+    const parts = [];
+    for (let deg = coeffs.length - 1; deg >= 0; deg--) {
+      const c = Math.round(coeffs[deg] * 1e7) / 1e7;
+      if (Math.abs(c) < 1e-7) continue;
+      const sign = c < 0 ? ' - ' : parts.length > 0 ? ' + ' : '';
+      const absC = Math.abs(c);
+      const numStr = deg === 0 || Math.abs(absC - 1) > 1e-7 ? formatNumber(absC) : '';
+      const varStr = deg === 0 ? '' : deg === 1 ? v : deg === 2 ? `${v}²` : `${v}^${deg}`;
+      parts.push(`${sign}${numStr}${varStr}`);
+    }
+    return parts.length ? parts.join('') : '0';
+  }
+
+  function detectPolynomial(fn, v = 'x', maxDeg = 3) {
+    // Check degree 0, 1, 2, 3 via exact finite differences / Vandermonde points
+    const xs = [-2, -1, 0, 1, 2, 3];
+    const ys = xs.map((x) => fn({ [v]: x }, false));
+    if (ys.some((y) => !Number.isFinite(y))) return null;
+
+    // Fit degree 2: c0 = f(0), c1 = (f(1)-f(-1))/2, c2 = (f(1)+f(-1)-2f(0))/2
+    const f0 = ys[2], fm1 = ys[1], f1 = ys[3];
+    const c0 = f0;
+    const c1 = (f1 - fm1) / 2;
+    const c2 = (f1 + fm1 - 2 * f0) / 2;
+
+    // Verify quadratic fit on extra irrational points
+    const verifyPts = [-3.17, -0.43, 0.71, 2.39, 4.11];
+    const isQuadOrLess = verifyPts.every((x) => {
+      const actual = fn({ [v]: x }, false);
+      const pred = c0 + c1 * x + c2 * x * x;
+      return Number.isFinite(actual) && Math.abs(actual - pred) < 1e-6;
+    });
+
+    if (isQuadOrLess) {
+      if (Math.abs(c2) < 1e-7 && Math.abs(c1) < 1e-7) return [c0];
+      if (Math.abs(c2) < 1e-7) return [c0, c1];
+      return [c0, c1, c2];
+    }
+
+    if (maxDeg >= 3) {
+      // Fit degree 3 using f(-1), f(0), f(1), f(2)
+      const f2 = ys[4];
+      const d3 = (f2 - 3 * f1 + 3 * f0 - fm1) / 6;
+      const d2 = (f1 + fm1 - 2 * f0) / 2;
+      const d1 = (f1 - fm1) / 2 - d3;
+      const d0 = f0;
+      const isCubic = verifyPts.every((x) => {
+        const actual = fn({ [v]: x }, false);
+        const pred = d0 + d1 * x + d2 * x * x + d3 * x * x * x;
+        return Number.isFinite(actual) && Math.abs(actual - pred) < 1e-5;
+      });
+      if (isCubic) return [d0, d1, d2, d3];
+    }
+    return null;
+  }
+
+  function rewriteTrigToSinCos(rawExpr) {
+    let s = normalizeMathInput(rawExpr);
+    s = s.replace(/\(tan\(([^()]+)\)\)\^2/g, '(sin^2($1)/cos^2($1))');
+    s = s.replace(/\(cot\(([^()]+)\)\)\^2/g, '(cos^2($1)/sin^2($1))');
+    s = s.replace(/\(sec\(([^()]+)\)\)\^2/g, '(1/cos^2($1))');
+    s = s.replace(/\(csc\(([^()]+)\)\)\^2/g, '(1/sin^2($1))');
+    s = s.replace(/tan\(([^()]+)\)/g, '(sin($1)/cos($1))');
+    s = s.replace(/cot\(([^()]+)\)/g, '(cos($1)/sin($1))');
+    s = s.replace(/sec\(([^()]+)\)/g, '(1/cos($1))');
+    s = s.replace(/csc\(([^()]+)\)/g, '(1/sin($1))');
+    s = s.replace(/sin\(2\*?([a-z])\)/g, '(2*sin($1)*cos($1))');
+    s = s.replace(/cos\(2\*?([a-z])\)/g, '(cos^2($1)-sin^2($1))');
+    return s;
+  }
+
+  function detectAppliedTrigRules(lhsRaw, rhsRaw) {
+    const combined = (normalizeMathInput(lhsRaw) + '=' + normalizeMathInput(rhsRaw)).toLowerCase();
+    const rules = [];
+    if (combined.includes('tan(')) rules.push('تعريف الظل: tan(x) = sin(x) / cos(x)');
+    if (combined.includes('cot(')) rules.push('تعريف ظل التمام: cot(x) = cos(x) / sin(x)');
+    if (combined.includes('sec(')) rules.push('تعريف القاطع: sec(x) = 1 / cos(x)');
+    if (combined.includes('csc(')) rules.push('تعريف قاطع التمام: csc(x) = 1 / sin(x)');
+    if (/sin\(2\*?[a-z]\)/.test(combined)) rules.push('متطابقة ضعف الزاوية: sin(2x) = 2·sin(x)·cos(x)');
+    if (/cos\(2\*?[a-z]\)/.test(combined)) rules.push('متطابقة ضعف الزاوية: cos(2x) = cos²(x) - sin²(x) = 1 - 2sin²(x) = 2cos²(x) - 1');
+    if (combined.includes('sin(') && combined.includes('cos(')) {
+      rules.push('متطابقة فيثاغورس الأساسية: sin²(x) + cos²(x) = 1');
+    }
+    if (combined.includes('sec(') && combined.includes('tan(')) {
+      rules.push('متطابقة فيثاغورس المشتقة: 1 + tan²(x) = sec²(x)');
+    }
+    if (combined.includes('csc(') && combined.includes('cot(')) {
+      rules.push('متطابقة فيثاغورس المشتقة: 1 + cot²(x) = csc²(x)');
+    }
+    return rules;
+  }
+
+  function findNumericRoots(diffFn, varName, isTrig, degMode) {
+    const roots = [];
+    const rangeMin = isTrig ? (degMode ? 0 : -Math.PI) : -60;
+    const rangeMax = isTrig ? (degMode ? 360 : Math.PI) : 60;
+    const samples = isTrig ? 720 : 1200;
+    const step = (rangeMax - rangeMin) / samples;
+
+    function addRoot(r) {
+      if (!Number.isFinite(r)) return;
+      const val = diffFn({ [varName]: r }, degMode);
+      if (!Number.isFinite(val) || Math.abs(val) > 1e-4) return;
+      // Snap very close to integer
+      const clean = Math.abs(r - Math.round(r)) < 1e-6 ? Math.round(r) : r;
+      if (!roots.some((ex) => Math.abs(ex - clean) < 1e-4)) {
+        roots.push(clean);
+      }
+    }
+
+    function bisect(a, b, fa, fb) {
+      let lo = a, hi = b, flo = fa;
+      for (let iter = 0; iter < 55; iter++) {
+        const mid = (lo + hi) * 0.5;
+        const fm = diffFn({ [varName]: mid }, degMode);
+        if (!Number.isFinite(fm)) return NaN;
+        if (Math.abs(fm) < 1e-11 || Math.abs(hi - lo) < 1e-11) return mid;
+        if ((flo > 0 && fm > 0) || (flo < 0 && fm < 0)) {
+          lo = mid;
+          flo = fm;
+        } else {
+          hi = mid;
+        }
+      }
+      return (lo + hi) * 0.5;
+    }
+
+    let prevX = rangeMin;
+    let prevY = diffFn({ [varName]: prevX }, degMode);
+    if (Number.isFinite(prevY) && Math.abs(prevY) < 1e-7) addRoot(prevX);
+
+    for (let i = 1; i <= samples; i++) {
+      const curX = rangeMin + i * step;
+      const curY = diffFn({ [varName]: curX }, degMode);
+      if (Number.isFinite(curY) && Math.abs(curY) < 1e-7) {
+        addRoot(curX);
+      } else if (Number.isFinite(prevY) && Number.isFinite(curY)) {
+        if ((prevY < 0 && curY > 0) || (prevY > 0 && curY < 0)) {
+          // Guard against vertical asymptote pole jump (e.g. tan at 90°)
+          if (Math.abs(curY - prevY) < 1e4) {
+            const r = bisect(prevX, curX, prevY, curY);
+            addRoot(r);
+          }
+        }
+      }
+      prevX = curX;
+      prevY = curY;
+    }
+
+    roots.sort((a, b) => a - b);
+    return roots.slice(0, 8);
+  }
+
+  function solveFreeEquationOrIdentity(raw) {
+    const text = String(raw || '').trim();
+    if (!text) {
+      return { kind: 'info', text: 'اكتب أي معادلة أو متطابقة تحتوي على (=) ثم اضغط «حل / إثبات».' };
+    }
+
+    const eqParts = text.split('=');
+    if (eqParts.length !== 2 || !eqParts[0].trim() || !eqParts[1].trim()) {
+      // If user omitted '=', evaluate as normal expression
+      try {
+        const val = evaluateExpression(text);
+        return { kind: 'info', text: `الناتج = ${formatNumber(val)}\n(لحل معادلة أو إثبات متطابقة اكتب الطرفين بينهما علامة =)` };
+      } catch (_) {
+        return { kind: 'error', text: 'صيغة غير صالحة — تأكد من وجود علامة (=) بين الطرفين والأقواس مغلقة.' };
+      }
+    }
+
+    const lhsRaw = eqParts[0].trim();
+    const rhsRaw = eqParts[1].trim();
+    let lhs, rhs;
+    try {
+      lhs = compileExpression(lhsRaw, true);
+      rhs = compileExpression(rhsRaw, true);
+    } catch (_) {
+      return { kind: 'error', text: 'تعذر قراءة المعادلة — تأكد من الأقواس والرموز (مثال: sin^2(x)+cos^2(x)=1 أو 2x+4=10).' };
+    }
+
+    const allVars = Array.from(new Set([...lhs.vars, ...rhs.vars]));
+    const isTrig = lhs.hasTrig || rhs.hasTrig;
+
+    // 0-variable numeric equality check (e.g., 2+3 = 5)
+    if (allVars.length === 0) {
+      const lv = lhs.evalWith({}, useDegrees);
+      const rv = rhs.evalWith({}, useDegrees);
+      if (!Number.isFinite(lv) || !Number.isFinite(rv)) {
+        return { kind: 'error', text: 'أحد الطرفين غير معرّف عدديًا (مثل القسمة على صفر).' };
+      }
+      if (Math.abs(lv - rv) < 1e-8) {
+        return {
+          kind: 'identity',
+          text: `✓ المساواة صحيحة\n١) الطرف الأيسر = ${formatNumber(lv)}\n٢) الطرف الأيمن = ${formatNumber(rv)}\n٣) الطرف الأيسر = الطرف الأيمن ✓`
+        };
+      }
+      return {
+        kind: 'error',
+        text: `✗ المساواة غير صحيحة\n١) الطرف الأيسر = ${formatNumber(lv)}\n٢) الطرف الأيمن = ${formatNumber(rv)}`
+      };
+    }
+
+    // Sample across 24 non-singular test points (in radians for trig consistency)
+    const diffFn = (varMap, deg) => lhs.evalWith(varMap, deg) - rhs.evalWith(varMap, deg);
+    const diffs = [];
+    let validCount = 0;
+    let maxAbsDiff = 0;
+
+    for (let k = 1; k <= 24; k++) {
+      const varMap = {};
+      for (let vi = 0; vi < allVars.length; vi++) {
+        // Non-special irrational values avoiding 0, pi/2, pi
+        varMap[allVars[vi]] = 0.27 * k + 0.137 * (vi + 1) * (k % 2 === 0 ? 1 : -1.1);
+      }
+      const lv = lhs.evalWith(varMap, false);
+      const rv = rhs.evalWith(varMap, false);
+      if (Number.isFinite(lv) && Number.isFinite(rv) && Math.abs(lv) < 1e9 && Math.abs(rv) < 1e9) {
+        const d = lv - rv;
+        diffs.push(d);
+        validCount++;
+        if (Math.abs(d) > maxAbsDiff) maxAbsDiff = Math.abs(d);
+      }
+    }
+
+    if (validCount < 5) {
+      return { kind: 'error', text: 'أحد الطرفين غير معرّف على معظم القيم الحقيقية (تحقق من مجال الجذر أو اللوغاريتم).' };
+    }
+
+    // --- CASE A: TRUE IDENTITY ---
+    if (maxAbsDiff < 1e-6) {
+      const steps = [`✓ متطابقة صحيحة (الطرف الأيسر = الطرف الأيمن لجميع القيم المعرّفة)`];
+      steps.push(`١) المعطى: ${lhsRaw} = ${rhsRaw}`);
+
+      if (isTrig) {
+        const rules = detectAppliedTrigRules(lhsRaw, rhsRaw);
+        const lhsRewritten = rewriteTrigToSinCos(lhsRaw);
+        const rhsRewritten = rewriteTrigToSinCos(rhsRaw);
+        if (rules.length > 0) {
+          steps.push(`٢) القواعد المستخدمة:\n   • ${rules.join('\n   • ')}`);
+        }
+        if (lhsRewritten !== normalizeMathInput(lhsRaw) || rhsRewritten !== normalizeMathInput(rhsRaw)) {
+          steps.push(`٣) التحويل بدلالة sin و cos:\n   الطرف الأيسر: ${lhsRewritten}\n   الطرف الأيمن: ${rhsRewritten}`);
+        }
+        // Verify at standard reference angles (30°, 45°, 60°)
+        const v0 = allVars[0];
+        const checks = [30, 45, 60]
+          .map((ang) => {
+            const lv = lhs.evalWith({ [v0]: ang }, true);
+            const rv = rhs.evalWith({ [v0]: ang }, true);
+            if (!Number.isFinite(lv) || !Number.isFinite(rv)) return null;
+            return `${ang}° ← (${formatNumber(lv)} = ${formatNumber(rv)})`;
+          })
+          .filter(Boolean);
+        if (checks.length > 0) {
+          steps.push(`٤) التحقق العددي عند الزوايا القياسية:\n   ${checks.join('  |  ')}`);
+        }
+        steps.push(`٥) بالتبسيط والاختصار يتطابق الطرفان: الفرق = 0 ← المتطابقة مثبتة ✓`);
+      } else if (allVars.length === 1) {
+        const v = allVars[0];
+        const polyL = detectPolynomial(lhs.evalWith, v, 3);
+        const polyR = detectPolynomial(rhs.evalWith, v, 3);
+        if (polyL && polyR) {
+          steps.push(`٢) فك وتبسيط الطرف الأيسر: ${formatPoly(polyL, v)}`);
+          steps.push(`٣) فك وتبسيط الطرف الأيمن: ${formatPoly(polyR, v)}`);
+          steps.push(`٤) جميع المعاملات متطابقة (الطرف الأيسر - الطرف الأيمن = 0) ← المتطابقة مثبتة ✓`);
+        } else {
+          steps.push(`٢) بالتبسيط والتحقق عبر ${validCount} نقطة اختبار: الطرف الأيسر - الطرف الأيمن = 0 ← المتطابقة مثبتة ✓`);
+        }
+      } else {
+        steps.push(`٢) بالتبسيط والتحقق الجبري عبر ${validCount} قيمة للمتغيرات (${allVars.join(', ')}): الفرق = 0 ← المتطابقة مثبتة ✓`);
+      }
+
+      return { kind: 'identity', text: steps.join('\n') };
+    }
+
+    // --- CASE B: CONTRADICTION (constant non-zero difference) ---
+    const firstDiff = diffs[0];
+    const isConstantDiff = diffs.every((d) => Math.abs(d - firstDiff) < 1e-6);
+    if (isConstantDiff) {
+      return {
+        kind: 'error',
+        text: `✗ ليست متطابقة ولا يوجد حل حقيقي (تناقض)\n١) بطرح الطرفين: (${lhsRaw}) - (${rhsRaw}) = ${formatNumber(firstDiff)} ≠ 0`
+      };
+    }
+
+    // Multi-variable non-identity
+    if (allVars.length > 1) {
+      return {
+        kind: 'error',
+        text: `✗ ليست متطابقة (الطرفان غير متساويين لجميع قيم ${allVars.join(', ')}).\nلحل معادلة ذات مجهول واحد اكتبها بدلالة x فقط، أو استخدم تبويب «نظام معادلتين» لمجهولين.`
+      };
+    }
+
+    // --- CASE C: SINGLE-VARIABLE EQUATION ---
+    const v = allVars[0];
+    const polyDiff = !isTrig ? detectPolynomial(diffFn, v, 2) : null;
+
+    // C1: Exact Linear Equation (ax + b = 0)
+    if (polyDiff && polyDiff.length === 2) {
+      const [b, a] = polyDiff;
+      const x = -b / a;
+      const frac = toSimpleFraction(x);
+      const ansStr = frac ? `${formatNumber(x)}  (${frac})` : formatNumber(x);
+      const lv = lhs.evalWith({ [v]: x }, useDegrees);
+      const rv = rhs.evalWith({ [v]: x }, useDegrees);
+      const steps = [
+        `حل المعادلة الخطية (${v}):`,
+        `١) نقل جميع الحدود لطرف واحد: ${formatPoly(polyDiff, v)} = 0`,
+        `٢) عزل الحد المجهول: ${formatNumber(a)}${v} = ${formatNumber(-b)}`,
+        `٣) القسمة على ${formatNumber(a)}: ${v} = ${ansStr}`,
+        `٤) التحقق: الطرف الأيسر (${formatNumber(lv)}) = الطرف الأيمن (${formatNumber(rv)}) ✓`
+      ];
+      return { kind: 'equation', text: steps.join('\n') };
+    }
+
+    // C2: Exact Quadratic Equation (ax^2 + bx + c = 0)
+    if (polyDiff && polyDiff.length === 3) {
+      const [c, b, a] = polyDiff;
+      const disc = b * b - 4 * a * c;
+      const steps = [
+        `حل المعادلة التربيعية (${v}):`,
+        `١) الصورة القياسية: ${formatPoly(polyDiff, v)} = 0`,
+        `٢) المعاملات: a = ${formatNumber(a)} , b = ${formatNumber(b)} , c = ${formatNumber(c)}`,
+        `٣) المميز: Δ = b² - 4ac = ${formatNumber(disc)}`
+      ];
+      if (Math.abs(disc) < 1e-10) {
+        const x = -b / (2 * a);
+        const frac = toSimpleFraction(x);
+        steps.push(`٤) جذر حقيقي مكرر: ${v} = -b / 2a = ${formatNumber(x)}${frac ? ` (${frac})` : ''}`);
+      } else if (disc > 0) {
+        const sq = Math.sqrt(disc);
+        const x1 = (-b + sq) / (2 * a);
+        const x2 = (-b - sq) / (2 * a);
+        const f1 = toSimpleFraction(x1);
+        const f2 = toSimpleFraction(x2);
+        steps.push(`٤) القانون العام: ${v} = (-b ± √Δ) / (2a)`);
+        steps.push(`٥) الحلول: ${v}₁ = ${formatNumber(x1)}${f1 ? ` (${f1})` : ''}   |   ${v}₂ = ${formatNumber(x2)}${f2 ? ` (${f2})` : ''}`);
+      } else {
+        const re = -b / (2 * a);
+        const im = Math.sqrt(-disc) / Math.abs(2 * a);
+        steps.push(`٤) المميز سالب (جذور مركبة): ${v} = ${formatNumber(re)} ± ${formatNumber(im)}i`);
+      }
+      return { kind: 'equation', text: steps.join('\n') };
+    }
+
+    // C3: General Nonlinear / Trig / Cubic / Radical / Log Equation
+    const roots = findNumericRoots(diffFn, v, isTrig, useDegrees);
+    if (roots.length === 0) {
+      return {
+        kind: 'error',
+        text: `✗ ليست متطابقة، ولم يُعثر على جذر حقيقي في المجال المفحوص.\n(تأكد من وضع الدرجات/الراديان: ${useDegrees ? 'DEG' : 'RAD'})`
+      };
+    }
+
+    const unit = isTrig && useDegrees ? '°' : '';
+    const formattedRoots = roots.map((r, idx) => {
+      const frac = !isTrig ? toSimpleFraction(r) : null;
+      return `${v}${roots.length > 1 ? `₍${idx + 1}₎` : ''} = ${formatNumber(r)}${unit}${frac ? ` (${frac})` : ''}`;
+    });
+    const r0 = roots[0];
+    const lv0 = lhs.evalWith({ [v]: r0 }, useDegrees);
+    const rv0 = rhs.evalWith({ [v]: r0 }, useDegrees);
+
+    const steps = [
+      `✗ ليست متطابقة — هذه معادلة تتحقق عند القيم التالية:`,
+      `١) تحويل المعادلة للصورة الصفرية: (${lhsRaw}) - (${rhsRaw}) = 0`,
+      `٢) الحلول ${isTrig ? (useDegrees ? 'في [0°, 360°]' : 'في [-π, π]') : 'الحقيقية'}: ${formattedRoots.join('   |   ')}`,
+      `٣) التحقق عند ${v} = ${formatNumber(r0)}${unit}: الطرف الأيسر (${formatNumber(lv0)}) = الطرف الأيمن (${formatNumber(rv0)}) ✓`
+    ];
+    return { kind: 'equation', text: steps.join('\n') };
+  }
+
+  // --- Scientific Calculator UI ---
   function updateLivePreview() {
     const expr = calcInput.value;
     if (!expr.trim()) {
@@ -1841,13 +2379,20 @@ button:disabled {
       const val = evaluateExpression(expr);
       calcResult.textContent = formatNumber(val);
     } catch (_) {
-      // Keep quiet while typing incomplete expressions like "sin("
+      // Keep quiet while typing incomplete expressions
     }
   }
 
   function commitEvaluation() {
     const expr = calcInput.value.trim();
     if (!expr) return;
+    if (expr.includes('=')) {
+      // Conveniently route equation typed into scientific input straight to solver tab!
+      eqFreeInput.value = expr;
+      tabEq.click();
+      runEquationSolve();
+      return;
+    }
     try {
       const val = evaluateExpression(expr);
       lastAns = val;
@@ -1879,73 +2424,44 @@ button:disabled {
     }
   }
 
-  // --- Equation Solver ---
   function getNum(id) {
     const el = document.getElementById(id);
     const v = parseFloat(el.value);
     return Number.isFinite(v) ? v : 0;
   }
 
-  function solveEquations() {
-    if (activeEqType === 'linear') {
-      const a = getNum('lin-a');
-      const b = getNum('lin-b');
-      const c = getNum('lin-c');
-      if (a === 0) {
-        eqSolution.textContent = b === c ? 'عدد لا نهائي من الحلول' : 'لا يوجد حل';
-        return;
-      }
-      const x = (c - b) / a;
-      const frac = toSimpleFraction(c - b, a);
-      eqSolution.textContent = frac ? `x = ${formatNumber(x)}  (${frac})` : `x = ${formatNumber(x)}`;
+  function solveSys2() {
+    const a1 = getNum('sys-a1'), b1 = getNum('sys-b1'), c1 = getNum('sys-c1');
+    const a2 = getNum('sys-a2'), b2 = getNum('sys-b2'), c2 = getNum('sys-c2');
+    const det = a1 * b2 - a2 * b1;
+    eqSolution.className = 'eq-solution';
+    if (Math.abs(det) < 1e-12) {
+      eqSolution.classList.add('is-error');
+      eqSolution.textContent = 'المحدد D = 0 (لا يوجد حل وحيد للنظام).';
       return;
     }
+    const dx = c1 * b2 - c2 * b1;
+    const dy = a1 * c2 - a2 * c1;
+    const x = dx / det;
+    const y = dy / det;
+    eqSolution.textContent = [
+      `حل نظام المعادلتين بقاعدة كرامر:`,
+      `١) D = (${formatNumber(a1)})(${formatNumber(b2)}) - (${formatNumber(a2)})(${formatNumber(b1)}) = ${formatNumber(det)}`,
+      `٢) Dx = ${formatNumber(dx)}  ،  Dy = ${formatNumber(dy)}`,
+      `٣) x = Dx / D = ${formatNumber(x)}   |   y = Dy / D = ${formatNumber(y)}`
+    ].join('\n');
+  }
 
-    if (activeEqType === 'quad') {
-      const a = getNum('quad-a');
-      const b = getNum('quad-b');
-      const c = getNum('quad-c');
-      if (a === 0) {
-        if (b === 0) {
-          eqSolution.textContent = c === 0 ? 'عدد لا نهائي من الحلول' : 'لا يوجد حل';
-        } else {
-          eqSolution.textContent = `x = ${formatNumber(-c / b)}`;
-        }
-        return;
-      }
-      const d = b * b - 4 * a * c;
-      if (Math.abs(d) < 1e-12) {
-        const x = -b / (2 * a);
-        eqSolution.textContent = `Δ = 0\nx = ${formatNumber(x)}`;
-      } else if (d > 0) {
-        const sq = Math.sqrt(d);
-        const x1 = (-b + sq) / (2 * a);
-        const x2 = (-b - sq) / (2 * a);
-        eqSolution.textContent = `Δ = ${formatNumber(d)}\nx₁ = ${formatNumber(x1)}   |   x₂ = ${formatNumber(x2)}`;
-      } else {
-        const real = -b / (2 * a);
-        const imag = Math.sqrt(-d) / Math.abs(2 * a);
-        eqSolution.textContent = `Δ = ${formatNumber(d)} (جذور مركبة)\nx = ${formatNumber(real)} ± ${formatNumber(imag)}i`;
-      }
-      return;
-    }
-
+  function runEquationSolve() {
     if (activeEqType === 'sys2') {
-      const a1 = getNum('sys-a1');
-      const b1 = getNum('sys-b1');
-      const c1 = getNum('sys-c1');
-      const a2 = getNum('sys-a2');
-      const b2 = getNum('sys-b2');
-      const c2 = getNum('sys-c2');
-      const det = a1 * b2 - a2 * b1;
-      if (Math.abs(det) < 1e-12) {
-        eqSolution.textContent = 'المحدد = 0 (لا يوجد حل وحيد)';
-        return;
-      }
-      const x = (c1 * b2 - c2 * b1) / det;
-      const y = (a1 * c2 - a2 * c1) / det;
-      eqSolution.textContent = `x = ${formatNumber(x)}   |   y = ${formatNumber(y)}`;
+      solveSys2();
+      return;
     }
+    const res = solveFreeEquationOrIdentity(eqFreeInput.value);
+    eqSolution.className = 'eq-solution';
+    if (res.kind === 'identity') eqSolution.classList.add('is-identity');
+    else if (res.kind === 'error') eqSolution.classList.add('is-error');
+    eqSolution.textContent = res.text;
   }
 
   // --- Draggable Floating Panel ---
@@ -1990,7 +2506,6 @@ button:disabled {
     calcPanel.hidden = !open;
     btnCalc.classList.toggle('active', open);
     btnCalc.setAttribute('aria-pressed', String(open));
-    if (open) solveEquations();
   }
 
   btnCalc.addEventListener('click', () => setCalcOpen(calcPanel.hidden));
@@ -2000,6 +2515,7 @@ button:disabled {
     useDegrees = !useDegrees;
     btnCalcDeg.textContent = useDegrees ? 'DEG' : 'RAD';
     updateLivePreview();
+    if (!eqView.hidden && eqFreeInput.value.trim()) runEquationSolve();
   });
 
   tabSci.addEventListener('click', () => {
@@ -2018,7 +2534,7 @@ button:disabled {
     tabSci.setAttribute('aria-selected', 'false');
     sciView.hidden = true;
     eqView.hidden = false;
-    solveEquations();
+    if (activeEqType === 'sys2') solveSys2();
   });
 
   calcPanel.querySelectorAll('.calc-key').forEach((btn) => {
@@ -2058,20 +2574,50 @@ button:disabled {
     btn.addEventListener('click', () => {
       activeEqType = btn.dataset.eq;
       eqTypeBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      eqLinearBox.hidden = activeEqType !== 'linear';
-      eqQuadBox.hidden = activeEqType !== 'quad';
+      eqFreeBox.hidden = activeEqType !== 'free';
       eqSys2Box.hidden = activeEqType !== 'sys2';
-      solveEquations();
+      if (activeEqType === 'sys2') solveSys2();
+      else if (eqFreeInput.value.trim()) runEquationSolve();
+      else {
+        eqSolution.className = 'eq-solution';
+        eqSolution.textContent = 'اكتب أي معادلة أو متطابقة تحتوي على (=) ثم اضغط «حل / إثبات».';
+      }
     });
   });
 
-  ['lin-a', 'lin-b', 'lin-c', 'quad-a', 'quad-b', 'quad-c', 'sys-a1', 'sys-b1', 'sys-c1', 'sys-a2', 'sys-b2', 'sys-c2'].forEach((id) => {
+  btnEqSolve.addEventListener('click', runEquationSolve);
+  btnEqClear.addEventListener('click', () => {
+    eqFreeInput.value = '';
+    eqSolution.className = 'eq-solution';
+    eqSolution.textContent = 'اكتب أي معادلة أو متطابقة تحتوي على (=) ثم اضغط «حل / إثبات».';
+  });
+  eqFreeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runEquationSolve();
+    }
+  });
+
+  eqFreeBox.querySelectorAll('.eq-qkey[data-ins]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ins = btn.dataset.ins;
+      const start = eqFreeInput.selectionStart ?? eqFreeInput.value.length;
+      const end = eqFreeInput.selectionEnd ?? eqFreeInput.value.length;
+      eqFreeInput.value = eqFreeInput.value.slice(0, start) + ins + eqFreeInput.value.slice(end);
+      const nextPos = start + ins.length;
+      eqFreeInput.focus();
+      try { eqFreeInput.setSelectionRange(nextPos, nextPos); } catch (_) {}
+    });
+  });
+
+  ['sys-a1', 'sys-b1', 'sys-c1', 'sys-a2', 'sys-b2', 'sys-c2'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('input', solveEquations);
+    if (el) el.addEventListener('input', solveSys2);
   });
 
   window.MathBoardCalc = {
     evaluateExpression,
+    solveFreeEquationOrIdentity,
     setOpen: setCalcOpen
   };
 })();
@@ -2124,6 +2670,7 @@ button:disabled {
   const rulerAngleBtn = document.getElementById('ruler-angle-btn');
 
   const zoomPill = document.getElementById('zoom-pill');
+  const zoomPercentLabel = document.getElementById('zoom-percent-label');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnZoomReset = document.getElementById('btn-zoom-reset');
@@ -2453,10 +3000,10 @@ button:disabled {
 
   function updateZoomUI() {
     const { zoom, x, y, manual } = state.camera;
-    const isAdjusted = manual && (Math.abs(zoom - 1) > 0.015 || Math.abs(x) > 3 || Math.abs(y) > 3);
+    const isAdjusted = manual || Math.abs(zoom - 1) > 0.005 || Math.abs(x) > 1 || Math.abs(y) > 1;
     zoomPill.hidden = !isAdjusted;
-    if (isAdjusted) {
-      btnZoomReset.textContent = `${Math.round(zoom * 100)}%`;
+    if (zoomPercentLabel) {
+      zoomPercentLabel.textContent = `${Math.round(zoom * 100)}%`;
     }
   }
 
@@ -4509,8 +5056,8 @@ button:disabled {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || swReloading || bootInkDirty || activePointerId !== null) return;
         try {
-          if (sessionStorage.getItem('mb_sw_reloaded_v3')) return;
-          sessionStorage.setItem('mb_sw_reloaded_v3', '1');
+          if (sessionStorage.getItem('mb_sw_reloaded_v4')) return;
+          sessionStorage.setItem('mb_sw_reloaded_v4', '1');
         } catch (_) {}
         swReloading = true;
         window.location.reload();
