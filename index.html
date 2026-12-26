@@ -4504,9 +4504,10 @@ button:disabled {
     }
 
     if ('serviceWorker' in navigator) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swReloading || bootInkDirty || activePointerId !== null) return;
+        if (!hadController || swReloading || bootInkDirty || activePointerId !== null) return;
         try {
           if (sessionStorage.getItem('mb_sw_reloaded_v3')) return;
           sessionStorage.setItem('mb_sw_reloaded_v3', '1');
