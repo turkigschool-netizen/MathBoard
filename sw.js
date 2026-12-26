@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mathboard-standalone-v2';
+const CACHE_NAME = 'mathboard-standalone-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -61,6 +61,92 @@ html, body {
   pointer-events: none;
 }
 
+/* المسطرة التفاعلية */
+.ruler-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 58px;
+  z-index: 15;
+  background: rgba(248, 250, 252, 0.88);
+  border: 1.5px solid rgba(15, 23, 42, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-origin: center center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.ruler-overlay:active {
+  cursor: grabbing;
+}
+
+.ruler-ticks {
+  height: 11px;
+  width: 100%;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(15, 23, 42, 0.55) 0,
+      rgba(15, 23, 42, 0.55) 1px,
+      transparent 1px,
+      transparent 38px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(15, 23, 42, 0.28) 0,
+      rgba(15, 23, 42, 0.28) 1px,
+      transparent 1px,
+      transparent 7.6px
+    );
+  background-size: 100% 10px, 100% 6px;
+  background-repeat: no-repeat;
+}
+
+.ruler-ticks-top {
+  background-position: 8px top, 8px top;
+}
+
+.ruler-ticks-bottom {
+  background-position: 8px bottom, 8px bottom;
+}
+
+.ruler-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.ruler-handle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  color: #1d4ed8;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+  cursor: grab;
+  touch-action: none;
+}
+
+.ruler-angle-badge {
+  padding: 2px 10px;
+  height: 24px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* حاوية سفلية تحترم المساحات الآمنة وتمنع تداخل الشريطين */
 #bottom-dock {
   position: fixed;
@@ -85,7 +171,6 @@ html, body {
   min-width: 0;
 }
 
-/* استخدام سطح صلب نظيف بدل backdrop-filter لتجنب ثقل التركيب في WebKit فوق لوحات Retina */
 .floating-bar {
   pointer-events: auto;
   display: inline-flex;
@@ -158,7 +243,7 @@ button:disabled {
 }
 
 .size-btn {
-  width: 28px;
+  width: 26px;
   height: 32px;
 }
 
@@ -178,7 +263,7 @@ button:disabled {
 }
 
 .icon-btn {
-  width: 32px;
+  width: 31px;
   height: 32px;
 }
 
@@ -187,19 +272,22 @@ button:disabled {
   height: 28px;
 }
 
-.icon-btn:not(:disabled):hover,
-.color-btn:not(:disabled):hover,
-.size-btn:not(:disabled):hover {
+.icon-btn:not(:disabled):not(.active):hover,
+.color-btn:not(:disabled):not(.active):hover,
+.size-btn:not(:disabled):not(.active):hover,
+.geo-btn:not(.active):hover {
   background: rgba(15, 23, 42, 0.06);
 }
 
-.icon-btn:not(:disabled):active,
-.color-btn:not(:disabled):active,
-.size-btn:not(:disabled):active {
+.icon-btn:not(:disabled):not(.active):active,
+.color-btn:not(:disabled):not(.active):active,
+.size-btn:not(:disabled):not(.active):active,
+.geo-btn:not(.active):active {
   background: rgba(15, 23, 42, 0.12);
 }
 
-.icon-btn.active {
+.icon-btn.active,
+.geo-btn.active {
   background: #0f172a;
   color: #ffffff;
 }
@@ -242,7 +330,7 @@ button:disabled {
 .page-indicator-btn {
   height: 32px;
   padding: 0 7px;
-  min-width: 52px;
+  min-width: 50px;
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -256,6 +344,62 @@ button:disabled {
 
 .page-indicator-btn[aria-expanded="true"] {
   background: rgba(15, 23, 42, 0.1);
+}
+
+/* شريط أدوات الهندسة العائم */
+.geo-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px);
+  z-index: 24;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.geo-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* مؤشر التكبير والتصغير */
+.zoom-pill {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  padding: 4px 6px;
+  gap: 4px;
+}
+
+.zoom-step-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.zoom-step-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.zoom-reset-btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
 }
 
 /* زر إظهار الشريط عند إخفائه */
@@ -322,7 +466,7 @@ button:disabled {
   opacity: 0.75;
 }
 
-/* لوحة استعراض الصفحات أسفل يمين الشاشة عند الطلب */
+/* اللوحات العائمة (الصفحات + الحاسبة) */
 .floating-panel {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
@@ -335,7 +479,7 @@ button:disabled {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -367,6 +511,234 @@ button:disabled {
   border-radius: 8px;
   background: rgba(29, 78, 216, 0.1);
   color: #1d4ed8;
+}
+
+/* الحاسبة العائمة */
+.calc-panel {
+  right: auto;
+  left: max(14px, env(safe-area-inset-left));
+  top: max(54px, env(safe-area-inset-top));
+  bottom: auto;
+  width: min(334px, calc(100vw - 24px));
+  max-height: min(82vh, 520px);
+  z-index: 32;
+}
+
+.calc-header {
+  cursor: grab;
+  background: #f8fafc;
+  padding: 8px 10px;
+  touch-action: none;
+}
+
+.calc-header:active {
+  cursor: grabbing;
+}
+
+.calc-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.06);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.calc-tab {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  border-radius: 8px;
+}
+
+.calc-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.calc-mode-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 7px;
+  background: rgba(29, 78, 216, 0.1);
+  color: #1d4ed8;
+}
+
+.calc-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.calc-display {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calc-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: #334155;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.calc-result {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.calc-history {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  min-height: 24px;
+}
+
+.calc-hist-chip {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.calc-key {
+  height: 36px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.calc-key.num {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  font-size: 15px;
+}
+
+.calc-key.op {
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 15px;
+}
+
+.calc-key.fn {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #1e293b;
+  font-size: 12px;
+}
+
+.calc-key.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.calc-key.eq {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.eq-type-bar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.eq-type-btn {
+  flex: 1;
+  min-width: 90px;
+  padding: 6px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.eq-type-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.eq-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.eq-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.eq-num {
+  width: 52px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: #0f172a;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.eq-solution {
+  padding: 10px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .page-grid {
@@ -451,13 +823,13 @@ button:disabled {
   background: #f8fafc;
 }
 
-/* الوضع المتوسط (مثل iPad الرأسي 720px - 959px): لا تداخل أبدًا */
-@media (max-width: 959px) and (min-width: 720px) {
+/* الوضع المتوسط (مثل iPad الرأسي 740px - 1120px): لا تداخل أبدًا */
+@media (max-width: 1120px) and (min-width: 740px) {
   #bottom-dock {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 8px;
+    gap: 6px;
   }
 
   .dock-spacer {
@@ -475,12 +847,12 @@ button:disabled {
 
   .color-btn,
   .icon-btn {
-    width: 28px;
+    width: 26px;
     height: 30px;
   }
 
   .size-btn {
-    width: 25px;
+    width: 23px;
     height: 30px;
   }
 
@@ -489,8 +861,8 @@ button:disabled {
   }
 }
 
-/* الوضع الضيق (< 720px مثل Split View أو الهواتف): صفان نظيفان */
-@media (max-width: 719px) {
+/* الوضع الضيق (< 740px مثل Split View أو الهواتف): صفان نظيفان */
+@media (max-width: 739px) {
   #bottom-dock {
     display: flex;
     flex-direction: column;
@@ -517,17 +889,18 @@ button:disabled {
 
   .color-btn,
   .icon-btn {
-    width: 28px;
+    width: 27px;
     height: 30px;
   }
 
   .size-btn {
-    width: 25px;
+    width: 24px;
     height: 30px;
   }
 
+  .geo-bar,
   .restore-pill,
-  .floating-panel {
+  .floating-panel:not(.calc-panel) {
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px);
   }
 }</style>
@@ -537,6 +910,34 @@ button:disabled {
     <canvas id="committed-canvas"></canvas>
     <canvas id="active-canvas"></canvas>
   </main>
+
+  <!-- مسطرة تفاعلية قابلة للسحب والتدوير مع التقاط تلقائي للخطوط المستقيمة -->
+  <div id="ruler-overlay" class="ruler-overlay" aria-label="مسطرة تفاعلية" hidden dir="ltr">
+    <div class="ruler-ticks ruler-ticks-top" aria-hidden="true"></div>
+    <div class="ruler-body">
+      <button id="ruler-rot-left" class="ruler-handle" type="button" title="تدوير المسطرة" aria-label="تدوير المسطرة">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5"/>
+        </svg>
+      </button>
+      <button id="ruler-angle-btn" class="ruler-angle-badge" type="button" title="اضغط لتصفير الزاوية (0° / 90°)">0°</button>
+      <button id="ruler-rot-right" class="ruler-handle" type="button" title="تدوير المسطرة" aria-label="تدوير المسطرة">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ruler-ticks ruler-ticks-bottom" aria-hidden="true"></div>
+  </div>
+
+  <!-- مؤشر التكبير والتصغير (يظهر فقط عند التكبير أو التحريك) -->
+  <div id="zoom-pill" class="corner-pill zoom-pill" hidden dir="ltr">
+    <button id="btn-zoom-out" class="zoom-step-btn" type="button" aria-label="تصغير" title="تصغير">−</button>
+    <button id="btn-zoom-reset" class="zoom-reset-btn" type="button" title="إعادة الحجم 100%">100%</button>
+    <button id="btn-zoom-in" class="zoom-step-btn" type="button" aria-label="تكبير" title="تكبير">+</button>
+  </div>
 
   <!-- تنبيه غير معيق عند وجود مشكلة في التخزين -->
   <div id="storage-alert" class="corner-pill alert-pill" role="status" aria-live="polite" hidden>
@@ -558,6 +959,176 @@ button:disabled {
     <button id="btn-restore-toast" class="pill-action" type="button">استعادة</button>
     <button id="btn-dismiss-restore" class="pill-close" type="button" aria-label="إغلاق">×</button>
   </div>
+
+  <!-- شريط أدوات الهندسة والمسطرة العائم (يُفتح فقط عند الطلب) -->
+  <div id="geo-bar" class="floating-bar geo-bar" role="toolbar" aria-label="المسطرة وأدوات الهندسة" hidden dir="ltr">
+    <button id="btn-ruler-toggle" class="geo-btn" type="button" title="إظهار / إخفاء المسطرة التفاعلية" aria-label="المسطرة" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+        <path d="m14.5 12.5 2-2"/>
+        <path d="m11.5 9.5 2-2"/>
+        <path d="m8.5 6.5 2-2"/>
+        <path d="m17.5 15.5 2-2"/>
+      </svg>
+      <span>مسطرة</span>
+    </button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button class="geo-btn shape-btn" type="button" data-shape="line" title="خط مستقيم" aria-label="خط مستقيم">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="4" y1="20" x2="20" y2="4"/>
+      </svg>
+    </button>
+    <button class="geo-btn shape-btn" type="button" data-shape="arrow" title="سهم / متجه" aria-label="سهم أو متجه">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="19" x2="19" y2="5"/>
+        <polyline points="11 5 19 5 19 13"/>
+      </svg>
+    </button>
+    <button class="geo-btn shape-btn" type="button" data-shape="circle" title="دائرة" aria-label="دائرة">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1">
+        <circle cx="12" cy="12" r="8"/>
+      </svg>
+    </button>
+    <button class="geo-btn shape-btn" type="button" data-shape="triangle" title="مثلث قائم" aria-label="مثلث قائم">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+        <polygon points="4 19 4 5 20 19"/>
+      </svg>
+    </button>
+    <button class="geo-btn shape-btn" type="button" data-shape="rect" title="مستطيل / مربع" aria-label="مستطيل أو مربع">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+        <rect x="4" y="6" width="16" height="12" rx="1"/>
+      </svg>
+    </button>
+    <button class="geo-btn shape-btn" type="button" data-shape="axes" title="محاور إحداثية XY" aria-label="محاور إحداثية XY">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18"/>
+        <path d="M3 12h18"/>
+        <path d="m9 6 3-3 3 3"/>
+        <path d="m18 9 3 3-3 3"/>
+      </svg>
+    </button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button id="btn-close-geo" class="icon-btn small-btn" type="button" title="إغلاق شريط الهندسة" aria-label="إغلاق">×</button>
+  </div>
+
+  <!-- الحاسبة العلمية وحل المعادلات العائمة (قابلة للسحب) -->
+  <section id="calc-panel" class="floating-panel calc-panel" aria-label="الحاسبة وحل المعادلات" hidden dir="rtl">
+    <header id="calc-drag-header" class="drawer-header calc-header">
+      <div class="calc-tabs" role="tablist">
+        <button id="tab-sci" class="calc-tab active" type="button" role="tab" aria-selected="true">حاسبة علمية</button>
+        <button id="tab-eq" class="calc-tab" type="button" role="tab" aria-selected="false">حل معادلات</button>
+      </div>
+      <div class="drawer-actions">
+        <button id="btn-calc-deg" class="calc-mode-btn" type="button" title="تبديل الدرجات والراديان">DEG</button>
+        <button id="btn-close-calc" class="icon-btn small-btn" type="button" aria-label="إغلاق الحاسبة" title="إغلاق">×</button>
+      </div>
+    </header>
+
+    <!-- تبويب الحاسبة العلمية -->
+    <div id="calc-sci-view" class="calc-body">
+      <div class="calc-display" dir="ltr">
+        <input id="calc-input" class="calc-input" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" aria-label="التعبير الرياضي" />
+        <div id="calc-result" class="calc-result">0</div>
+      </div>
+      <div id="calc-history" class="calc-history" dir="ltr"></div>
+      <div class="calc-grid" dir="ltr">
+        <button class="calc-key fn" type="button" data-val="sin(">sin</button>
+        <button class="calc-key fn" type="button" data-val="cos(">cos</button>
+        <button class="calc-key fn" type="button" data-val="tan(">tan</button>
+        <button class="calc-key fn" type="button" data-val="sqrt(">√</button>
+        <button class="calc-key fn" type="button" data-val="^2">x²</button>
+
+        <button class="calc-key fn" type="button" data-val="log(">log</button>
+        <button class="calc-key fn" type="button" data-val="ln(">ln</button>
+        <button class="calc-key fn" type="button" data-val="π">π</button>
+        <button class="calc-key fn" type="button" data-val="^">xʸ</button>
+        <button class="calc-key fn" type="button" data-val="Ans">Ans</button>
+
+        <button class="calc-key op" type="button" data-val="(">(</button>
+        <button class="calc-key op" type="button" data-val=")">)</button>
+        <button class="calc-key op" type="button" data-val="%">%</button>
+        <button class="calc-key danger" type="button" data-action="back">⌫</button>
+        <button class="calc-key danger" type="button" data-action="clear">C</button>
+
+        <button class="calc-key num" type="button" data-val="7">7</button>
+        <button class="calc-key num" type="button" data-val="8">8</button>
+        <button class="calc-key num" type="button" data-val="9">9</button>
+        <button class="calc-key op" type="button" data-val="÷">÷</button>
+        <button class="calc-key fn" type="button" data-val="e">e</button>
+
+        <button class="calc-key num" type="button" data-val="4">4</button>
+        <button class="calc-key num" type="button" data-val="5">5</button>
+        <button class="calc-key num" type="button" data-val="6">6</button>
+        <button class="calc-key op" type="button" data-val="×">×</button>
+        <button class="calc-key fn" type="button" data-val="10^(">10ˣ</button>
+
+        <button class="calc-key num" type="button" data-val="1">1</button>
+        <button class="calc-key num" type="button" data-val="2">2</button>
+        <button class="calc-key num" type="button" data-val="3">3</button>
+        <button class="calc-key op" type="button" data-val="-">−</button>
+        <button class="calc-key fn" type="button" data-val="abs(">|x|</button>
+
+        <button class="calc-key num" type="button" data-val="0">0</button>
+        <button class="calc-key num" type="button" data-val=".">.</button>
+        <button class="calc-key fn" type="button" data-val="E">×10</button>
+        <button class="calc-key op" type="button" data-val="+">+</button>
+        <button class="calc-key eq" type="button" data-action="eval">=</button>
+      </div>
+    </div>
+
+    <!-- تبويب حل المعادلات السريع -->
+    <div id="calc-eq-view" class="calc-body eq-body" hidden>
+      <div class="eq-type-bar">
+        <button class="eq-type-btn active" type="button" data-eq="linear">خطية ax+b=c</button>
+        <button class="eq-type-btn" type="button" data-eq="quad">تربيعية ax²+bx+c=0</button>
+        <button class="eq-type-btn" type="button" data-eq="sys2">نظام معادلتين</button>
+      </div>
+
+      <div id="eq-linear-box" class="eq-box" dir="ltr">
+        <div class="eq-row">
+          <input id="lin-a" class="eq-num" type="number" step="any" placeholder="a" value="2" />
+          <span>x +</span>
+          <input id="lin-b" class="eq-num" type="number" step="any" placeholder="b" value="4" />
+          <span>=</span>
+          <input id="lin-c" class="eq-num" type="number" step="any" placeholder="c" value="10" />
+        </div>
+      </div>
+
+      <div id="eq-quad-box" class="eq-box" hidden dir="ltr">
+        <div class="eq-row">
+          <input id="quad-a" class="eq-num" type="number" step="any" placeholder="a" value="1" />
+          <span>x² +</span>
+          <input id="quad-b" class="eq-num" type="number" step="any" placeholder="b" value="-5" />
+          <span>x +</span>
+          <input id="quad-c" class="eq-num" type="number" step="any" placeholder="c" value="6" />
+          <span>= 0</span>
+        </div>
+      </div>
+
+      <div id="eq-sys2-box" class="eq-box" hidden dir="ltr">
+        <div class="eq-row">
+          <input id="sys-a1" class="eq-num" type="number" step="any" placeholder="a1" value="2" />
+          <span>x +</span>
+          <input id="sys-b1" class="eq-num" type="number" step="any" placeholder="b1" value="1" />
+          <span>y =</span>
+          <input id="sys-c1" class="eq-num" type="number" step="any" placeholder="c1" value="5" />
+        </div>
+        <div class="eq-row">
+          <input id="sys-a2" class="eq-num" type="number" step="any" placeholder="a2" value="1" />
+          <span>x +</span>
+          <input id="sys-b2" class="eq-num" type="number" step="any" placeholder="b2" value="-1" />
+          <span>y =</span>
+          <input id="sys-c2" class="eq-num" type="number" step="any" placeholder="c2" value="1" />
+        </div>
+      </div>
+
+      <div id="eq-solution" class="eq-solution" dir="ltr">x = 3</div>
+    </div>
+  </section>
 
   <!-- قائمة استعراض الصفحات (تُفتح فقط عند الضغط على مؤشر الصفحات) -->
   <section id="page-drawer" class="floating-panel" aria-label="إدارة الصفحات" hidden dir="rtl">
@@ -656,9 +1227,36 @@ button:disabled {
 
       <div class="divider" aria-hidden="true"></div>
 
+      <!-- أدوات الهندسة والمسطرة + الحاسبة -->
+      <div class="tool-group">
+        <button id="btn-geometry" class="icon-btn" type="button" title="المسطرة وأدوات الهندسة" aria-label="المسطرة وأدوات الهندسة" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18L3 4v16Z"/>
+            <path d="M7 16h5.5L7 10.5V16Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-calc" class="icon-btn" type="button" title="حاسبة علمية وحل المعادلات" aria-label="الحاسبة" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="11" x2="8.01" y2="11"/>
+            <line x1="12" y1="11" x2="12.01" y2="11"/>
+            <line x1="16" y1="11" x2="16.01" y2="11"/>
+            <line x1="8" y1="15" x2="8.01" y2="15"/>
+            <line x1="12" y1="15" x2="12.01" y2="15"/>
+            <line x1="16" y1="15" x2="16.01" y2="15"/>
+            <line x1="8" y1="19" x2="12" y2="19"/>
+            <line x1="16" y1="19" x2="16.01" y2="19"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
       <!-- وضع القلم فقط، إخفاء الشريط، ومسح السبورة بالكامل -->
       <div class="tool-group">
-        <button id="btn-palm" class="icon-btn active" type="button" title="وضع القلم فقط (مفعّل)" aria-label="تبديل الكتابة بالقلم فقط أو بالإصبع" aria-pressed="true">
+        <button id="btn-palm" class="icon-btn active" type="button" title="وضع القلم فقط (مفعّل — التكبير بإصبعين متاح دائمًا)" aria-label="تبديل الكتابة بالقلم فقط أو بالإصبع" aria-pressed="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
           </svg>
@@ -978,6 +1576,505 @@ button:disabled {
     }
   };
 })();
+/**
+ * Fast offline Scientific Calculator & Equation Solver for MathBoard.
+ * Uses a safe recursive-descent parser (no eval / no Function).
+ */
+(() => {
+  'use strict';
+
+  const calcPanel = document.getElementById('calc-panel');
+  const calcHeader = document.getElementById('calc-drag-header');
+  const btnCalc = document.getElementById('btn-calc');
+  const btnCloseCalc = document.getElementById('btn-close-calc');
+  const btnCalcDeg = document.getElementById('btn-calc-deg');
+
+  const tabSci = document.getElementById('tab-sci');
+  const tabEq = document.getElementById('tab-eq');
+  const sciView = document.getElementById('calc-sci-view');
+  const eqView = document.getElementById('calc-eq-view');
+
+  const calcInput = document.getElementById('calc-input');
+  const calcResult = document.getElementById('calc-result');
+  const calcHistory = document.getElementById('calc-history');
+
+  const eqTypeBtns = Array.from(document.querySelectorAll('.eq-type-btn'));
+  const eqLinearBox = document.getElementById('eq-linear-box');
+  const eqQuadBox = document.getElementById('eq-quad-box');
+  const eqSys2Box = document.getElementById('eq-sys2-box');
+  const eqSolution = document.getElementById('eq-solution');
+
+  let useDegrees = true;
+  let lastAns = 0;
+  let activeEqType = 'linear';
+  const history = [];
+
+  function formatNumber(n) {
+    if (!Number.isFinite(n)) return 'خطأ رياضي';
+    if (Math.abs(n) < 1e-12) return '0';
+    if (Math.abs(n) >= 1e10 || (Math.abs(n) > 0 && Math.abs(n) < 1e-6)) {
+      return Number(n.toPrecision(8)).toExponential().replace(/\.?0+e/, 'e');
+    }
+    const rounded = Math.round(n * 1e10) / 1e10;
+    return String(rounded);
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) {
+      const t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  function toSimpleFraction(num, den) {
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+    if (!Number.isInteger(num) || !Number.isInteger(den)) return null;
+    const sign = num * den < 0 ? '-' : '';
+    const g = gcd(num, den);
+    const n = Math.abs(num) / g;
+    const d = Math.abs(den) / g;
+    if (d === 1) return null;
+    return `${sign}${n}/${d}`;
+  }
+
+  // --- Safe Tokenizer & Recursive-Descent Parser ---
+  function tokenize(expr) {
+    const cleaned = expr
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/−/g, '-')
+      .replace(/√/g, 'sqrt')
+      .replace(/π/g, 'pi')
+      .replace(/\s+/g, '');
+
+    const raw = [];
+    let i = 0;
+    while (i < cleaned.length) {
+      const ch = cleaned[i];
+      if ((ch >= '0' && ch <= '9') || ch === '.') {
+        let numStr = '';
+        while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
+          numStr += cleaned[i++];
+        }
+        // Scientific notation e.g. 1.5E-3 or 2E4
+        if (i < cleaned.length && (cleaned[i] === 'E' || (cleaned[i] === 'e' && (cleaned[i + 1] === '+' || cleaned[i + 1] === '-' || (cleaned[i + 1] >= '0' && cleaned[i + 1] <= '9'))))) {
+          numStr += cleaned[i++];
+          if (i < cleaned.length && (cleaned[i] === '+' || cleaned[i] === '-')) {
+            numStr += cleaned[i++];
+          }
+          while (i < cleaned.length && cleaned[i] >= '0' && cleaned[i] <= '9') {
+            numStr += cleaned[i++];
+          }
+        }
+        const val = Number(numStr);
+        if (!Number.isFinite(val)) throw new Error('Invalid number');
+        raw.push({ type: 'num', value: val });
+      } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+        let id = '';
+        while (i < cleaned.length && ((cleaned[i] >= 'a' && cleaned[i] <= 'z') || (cleaned[i] >= 'A' && cleaned[i] <= 'Z'))) {
+          id += cleaned[i++];
+        }
+        const low = id.toLowerCase();
+        if (low === 'pi') raw.push({ type: 'num', value: Math.PI });
+        else if (low === 'e') raw.push({ type: 'num', value: Math.E });
+        else if (low === 'ans') raw.push({ type: 'num', value: lastAns });
+        else raw.push({ type: 'fn', value: low });
+      } else if ('+-*/^()%'.includes(ch)) {
+        raw.push({ type: 'op', value: ch });
+        i++;
+      } else {
+        throw new Error('Unexpected character');
+      }
+    }
+
+    // Insert implicit multiplication: 2pi, 2(3+4), (2)(3), 2sin(30)
+    const tokens = [];
+    for (let j = 0; j < raw.length; j++) {
+      const cur = raw[j];
+      const prev = tokens[tokens.length - 1];
+      if (prev) {
+        const prevEndsVal = prev.type === 'num' || (prev.type === 'op' && (prev.value === ')' || prev.value === '%'));
+        const curStartsVal = cur.type === 'num' || cur.type === 'fn' || (cur.type === 'op' && cur.value === '(');
+        if (prevEndsVal && curStartsVal) {
+          tokens.push({ type: 'op', value: '*' });
+        }
+      }
+      tokens.push(cur);
+    }
+    return tokens;
+  }
+
+  function evaluateExpression(expr) {
+    if (!expr || !expr.trim()) return 0;
+    const tokens = tokenize(expr);
+    let pos = 0;
+
+    function peek() {
+      return tokens[pos] || null;
+    }
+
+    function consume() {
+      return tokens[pos++] || null;
+    }
+
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        const op = consume().value;
+        const right = parseMulDiv();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+        const op = consume().value;
+        const right = parseUnary();
+        if (op === '/' && right === 0) throw new Error('Division by zero');
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        const op = consume().value;
+        const val = parseUnary();
+        return op === '-' ? -val : val;
+      }
+      return parsePower();
+    }
+
+    function parsePower() {
+      let base = parsePostfix();
+      if (peek() && peek().type === 'op' && peek().value === '^') {
+        consume();
+        const exp = parseUnary();
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parsePostfix() {
+      let val = parsePrimary();
+      while (peek() && peek().type === 'op' && peek().value === '%') {
+        consume();
+        val = val / 100;
+      }
+      return val;
+    }
+
+    function applyFn(name, arg) {
+      const toRad = (v) => (useDegrees ? (v * Math.PI) / 180 : v);
+      const fromRad = (v) => (useDegrees ? (v * 180) / Math.PI : v);
+      switch (name) {
+        case 'sin': return Math.sin(toRad(arg));
+        case 'cos': return Math.cos(toRad(arg));
+        case 'tan': return Math.tan(toRad(arg));
+        case 'asin': return fromRad(Math.asin(arg));
+        case 'acos': return fromRad(Math.acos(arg));
+        case 'atan': return fromRad(Math.atan(arg));
+        case 'sqrt':
+          if (arg < 0) throw new Error('Negative sqrt');
+          return Math.sqrt(arg);
+        case 'log':
+          if (arg <= 0) throw new Error('Domain error');
+          return Math.log10(arg);
+        case 'ln':
+          if (arg <= 0) throw new Error('Domain error');
+          return Math.log(arg);
+        case 'abs': return Math.abs(arg);
+        default: throw new Error('Unknown function');
+      }
+    }
+
+    function parsePrimary() {
+      const tok = peek();
+      if (!tok) throw new Error('Unexpected end');
+
+      if (tok.type === 'num') {
+        consume();
+        return tok.value;
+      }
+
+      if (tok.type === 'fn') {
+        const fnName = consume().value;
+        if (peek() && peek().type === 'op' && peek().value === '(') {
+          consume();
+          const arg = parseAddSub();
+          if (peek() && peek().type === 'op' && peek().value === ')') consume();
+          return applyFn(fnName, arg);
+        }
+        const arg = parseUnary();
+        return applyFn(fnName, arg);
+      }
+
+      if (tok.type === 'op' && tok.value === '(') {
+        consume();
+        const val = parseAddSub();
+        if (peek() && peek().type === 'op' && peek().value === ')') consume();
+        return val;
+      }
+
+      throw new Error('Syntax error');
+    }
+
+    const result = parseAddSub();
+    if (pos < tokens.length) throw new Error('Trailing tokens');
+    if (!Number.isFinite(result)) throw new Error('Non-finite');
+    return result;
+  }
+
+  function updateLivePreview() {
+    const expr = calcInput.value;
+    if (!expr.trim()) {
+      calcResult.textContent = '0';
+      return;
+    }
+    try {
+      const val = evaluateExpression(expr);
+      calcResult.textContent = formatNumber(val);
+    } catch (_) {
+      // Keep quiet while typing incomplete expressions like "sin("
+    }
+  }
+
+  function commitEvaluation() {
+    const expr = calcInput.value.trim();
+    if (!expr) return;
+    try {
+      const val = evaluateExpression(expr);
+      lastAns = val;
+      const formatted = formatNumber(val);
+      calcResult.textContent = formatted;
+      if (history[0] !== formatted) {
+        history.unshift(formatted);
+        if (history.length > 5) history.pop();
+        renderHistory();
+      }
+      calcInput.value = formatted;
+    } catch (_) {
+      calcResult.textContent = 'تعبير غير صالح';
+    }
+  }
+
+  function renderHistory() {
+    calcHistory.textContent = '';
+    for (let i = 0; i < history.length; i++) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'calc-hist-chip';
+      chip.textContent = history[i];
+      chip.addEventListener('click', () => {
+        calcInput.value += history[i];
+        updateLivePreview();
+      });
+      calcHistory.appendChild(chip);
+    }
+  }
+
+  // --- Equation Solver ---
+  function getNum(id) {
+    const el = document.getElementById(id);
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function solveEquations() {
+    if (activeEqType === 'linear') {
+      const a = getNum('lin-a');
+      const b = getNum('lin-b');
+      const c = getNum('lin-c');
+      if (a === 0) {
+        eqSolution.textContent = b === c ? 'عدد لا نهائي من الحلول' : 'لا يوجد حل';
+        return;
+      }
+      const x = (c - b) / a;
+      const frac = toSimpleFraction(c - b, a);
+      eqSolution.textContent = frac ? `x = ${formatNumber(x)}  (${frac})` : `x = ${formatNumber(x)}`;
+      return;
+    }
+
+    if (activeEqType === 'quad') {
+      const a = getNum('quad-a');
+      const b = getNum('quad-b');
+      const c = getNum('quad-c');
+      if (a === 0) {
+        if (b === 0) {
+          eqSolution.textContent = c === 0 ? 'عدد لا نهائي من الحلول' : 'لا يوجد حل';
+        } else {
+          eqSolution.textContent = `x = ${formatNumber(-c / b)}`;
+        }
+        return;
+      }
+      const d = b * b - 4 * a * c;
+      if (Math.abs(d) < 1e-12) {
+        const x = -b / (2 * a);
+        eqSolution.textContent = `Δ = 0\nx = ${formatNumber(x)}`;
+      } else if (d > 0) {
+        const sq = Math.sqrt(d);
+        const x1 = (-b + sq) / (2 * a);
+        const x2 = (-b - sq) / (2 * a);
+        eqSolution.textContent = `Δ = ${formatNumber(d)}\nx₁ = ${formatNumber(x1)}   |   x₂ = ${formatNumber(x2)}`;
+      } else {
+        const real = -b / (2 * a);
+        const imag = Math.sqrt(-d) / Math.abs(2 * a);
+        eqSolution.textContent = `Δ = ${formatNumber(d)} (جذور مركبة)\nx = ${formatNumber(real)} ± ${formatNumber(imag)}i`;
+      }
+      return;
+    }
+
+    if (activeEqType === 'sys2') {
+      const a1 = getNum('sys-a1');
+      const b1 = getNum('sys-b1');
+      const c1 = getNum('sys-c1');
+      const a2 = getNum('sys-a2');
+      const b2 = getNum('sys-b2');
+      const c2 = getNum('sys-c2');
+      const det = a1 * b2 - a2 * b1;
+      if (Math.abs(det) < 1e-12) {
+        eqSolution.textContent = 'المحدد = 0 (لا يوجد حل وحيد)';
+        return;
+      }
+      const x = (c1 * b2 - c2 * b1) / det;
+      const y = (a1 * c2 - a2 * c1) / det;
+      eqSolution.textContent = `x = ${formatNumber(x)}   |   y = ${formatNumber(y)}`;
+    }
+  }
+
+  // --- Draggable Floating Panel ---
+  let dragState = null;
+  calcHeader.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    const rect = calcPanel.getBoundingClientRect();
+    dragState = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origLeft: rect.left,
+      origTop: rect.top,
+      width: rect.width,
+      height: rect.height
+    };
+    calcPanel.style.left = `${rect.left}px`;
+    calcPanel.style.top = `${rect.top}px`;
+    calcPanel.style.right = 'auto';
+    calcPanel.style.bottom = 'auto';
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const nx = Math.max(8, Math.min(window.innerWidth - dragState.width - 8, dragState.origLeft + (e.clientX - dragState.startX)));
+    const ny = Math.max(8, Math.min(window.innerHeight - dragState.height - 8, dragState.origTop + (e.clientY - dragState.startY)));
+    calcPanel.style.left = `${nx}px`;
+    calcPanel.style.top = `${ny}px`;
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (dragState && e.pointerId === dragState.pointerId) dragState = null;
+  });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (dragState && e.pointerId === dragState.pointerId) dragState = null;
+  });
+
+  // --- Event Bindings ---
+  function setCalcOpen(open) {
+    calcPanel.hidden = !open;
+    btnCalc.classList.toggle('active', open);
+    btnCalc.setAttribute('aria-pressed', String(open));
+    if (open) solveEquations();
+  }
+
+  btnCalc.addEventListener('click', () => setCalcOpen(calcPanel.hidden));
+  btnCloseCalc.addEventListener('click', () => setCalcOpen(false));
+
+  btnCalcDeg.addEventListener('click', () => {
+    useDegrees = !useDegrees;
+    btnCalcDeg.textContent = useDegrees ? 'DEG' : 'RAD';
+    updateLivePreview();
+  });
+
+  tabSci.addEventListener('click', () => {
+    tabSci.classList.add('active');
+    tabEq.classList.remove('active');
+    tabSci.setAttribute('aria-selected', 'true');
+    tabEq.setAttribute('aria-selected', 'false');
+    sciView.hidden = false;
+    eqView.hidden = true;
+  });
+
+  tabEq.addEventListener('click', () => {
+    tabEq.classList.add('active');
+    tabSci.classList.remove('active');
+    tabEq.setAttribute('aria-selected', 'true');
+    tabSci.setAttribute('aria-selected', 'false');
+    sciView.hidden = true;
+    eqView.hidden = false;
+    solveEquations();
+  });
+
+  calcPanel.querySelectorAll('.calc-key').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      if (action === 'clear') {
+        calcInput.value = '';
+        calcResult.textContent = '0';
+        return;
+      }
+      if (action === 'back') {
+        calcInput.value = calcInput.value.slice(0, -1);
+        updateLivePreview();
+        return;
+      }
+      if (action === 'eval') {
+        commitEvaluation();
+        return;
+      }
+      const val = btn.dataset.val;
+      if (val) {
+        calcInput.value += val;
+        updateLivePreview();
+      }
+    });
+  });
+
+  calcInput.addEventListener('input', updateLivePreview);
+  calcInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitEvaluation();
+    }
+  });
+
+  eqTypeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeEqType = btn.dataset.eq;
+      eqTypeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      eqLinearBox.hidden = activeEqType !== 'linear';
+      eqQuadBox.hidden = activeEqType !== 'quad';
+      eqSys2Box.hidden = activeEqType !== 'sys2';
+      solveEquations();
+    });
+  });
+
+  ['lin-a', 'lin-b', 'lin-c', 'quad-a', 'quad-b', 'quad-c', 'sys-a1', 'sys-b1', 'sys-c1', 'sys-a2', 'sys-b2', 'sys-c2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', solveEquations);
+  });
+
+  window.MathBoardCalc = {
+    evaluateExpression,
+    setOpen: setCalcOpen
+  };
+})();
 (() => {
   'use strict';
 
@@ -990,6 +2087,8 @@ button:disabled {
   const MAX_UNDO_PER_PAGE = 120;
   const MAX_DELETED_HISTORY = 15;
   const QUICK_PREFS_KEY = 'mb_quick_state_v1';
+  const MIN_ZOOM = 0.4;
+  const MAX_ZOOM = 5.0;
 
   // --- DOM Elements ---
   const boardContainer = document.getElementById('board-container');
@@ -1008,10 +2107,26 @@ button:disabled {
   const btnEraser = document.getElementById('btn-eraser');
   const btnUndo = document.getElementById('btn-undo');
   const btnRedo = document.getElementById('btn-redo');
+  const btnGeometry = document.getElementById('btn-geometry');
   const btnPalm = document.getElementById('btn-palm');
   const btnHideBar = document.getElementById('btn-hide-bar');
   const btnShowBar = document.getElementById('btn-show-bar');
   const btnClear = document.getElementById('btn-clear');
+
+  const geoBar = document.getElementById('geo-bar');
+  const btnRulerToggle = document.getElementById('btn-ruler-toggle');
+  const btnCloseGeo = document.getElementById('btn-close-geo');
+  const shapeBtns = Array.from(document.querySelectorAll('.shape-btn'));
+
+  const rulerOverlay = document.getElementById('ruler-overlay');
+  const rulerRotLeft = document.getElementById('ruler-rot-left');
+  const rulerRotRight = document.getElementById('ruler-rot-right');
+  const rulerAngleBtn = document.getElementById('ruler-angle-btn');
+
+  const zoomPill = document.getElementById('zoom-pill');
+  const btnZoomIn = document.getElementById('btn-zoom-in');
+  const btnZoomOut = document.getElementById('btn-zoom-out');
+  const btnZoomReset = document.getElementById('btn-zoom-reset');
 
   const btnPrevPage = document.getElementById('btn-prev-page');
   const btnPageIndicator = document.getElementById('btn-page-indicator');
@@ -1038,7 +2153,9 @@ button:disabled {
   const state = {
     pages: [],
     currentIndex: 0,
-    tool: 'pen', // 'pen' | 'eraser' | 'stroke-eraser'
+    tool: 'pen', // 'pen' | 'eraser' | 'stroke-eraser' | 'shape'
+    shapeType: null, // 'line' | 'arrow' | 'circle' | 'triangle' | 'rect' | 'axes'
+    geoOpen: false,
     color: '#111111',
     penSizeIndex: 1,
     eraserSizeIndex: 1,
@@ -1049,7 +2166,8 @@ button:disabled {
     viewWidth: 0,
     viewHeight: 0,
     boardRect: { left: 0, top: 0, width: 0, height: 0 },
-    viewTransform: { scale: 1, offsetX: 0, offsetY: 0 }
+    camera: { zoom: 1, x: 0, y: 0, manual: false },
+    ruler: { visible: false, cx: 400, cy: 320, angleDeg: 0, width: 520, height: 58 }
   };
 
   // --- Runtime Tracking ---
@@ -1057,12 +2175,13 @@ button:disabled {
   const dirtyPageIds = new Set();
   const deletedPagesStack = [];
   const thumbCache = new Map();
+  const activeTouches = new Map();
 
   let hydrated = false;
   let bootInkDirty = false;
   let bootPrefsDirty = false;
   let switchSeq = 0;
-  let storageAlertType = null; // 'quota' | 'transient' | null
+  let storageAlertType = null;
 
   let activePointerId = null;
   let activePointerType = null;
@@ -1070,9 +2189,13 @@ button:disabled {
   let lastPenTime = 0;
   let touchAnchor = null;
   let touchTravelSq = 0;
+  let pinchState = null;
+  let cameraRafId = null;
 
   let currentStroke = null;
   let strokeEraseSession = null;
+  let shapeSession = null;
+  let rulerSnapEdge = null;
   let lastRenderedIndex = 0;
   let smoothedPressure = 0.5;
 
@@ -1121,6 +2244,10 @@ button:disabled {
     return state.tool === 'eraser' || state.tool === 'stroke-eraser';
   }
 
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
   function readQuickPrefs() {
     try {
       const raw = localStorage.getItem(QUICK_PREFS_KEY);
@@ -1146,7 +2273,7 @@ button:disabled {
         })
       );
     } catch (_) {
-      // Ignore Safari private mode localStorage quota errors
+      // Ignore private mode storage errors
     }
   }
 
@@ -1244,7 +2371,7 @@ button:disabled {
     return page;
   }
 
-  // --- Geometry & Coordinate Mapping ---
+  // --- Geometry & Unified Camera Coordinate Mapping ---
   function computeStrokeBBox(stroke) {
     const pts = stroke.points;
     if (!pts || pts.length === 0) return null;
@@ -1291,53 +2418,375 @@ button:disabled {
     return hasPen ? { minX, minY, maxX, maxY } : null;
   }
 
-  function computeViewTransform(page, viewW, viewH) {
+  function computeAutoFitCamera(page, viewW, viewH) {
     if (!page || !page.bounds || viewW <= 0 || viewH <= 0) {
-      return { scale: 1, offsetX: 0, offsetY: 0 };
+      return { zoom: 1, x: 0, y: 0, manual: false };
     }
     const b = page.bounds;
     if (b.minX >= 0 && b.minY >= 0 && b.maxX + 8 <= viewW && b.maxY + 8 <= viewH) {
-      return { scale: 1, offsetX: 0, offsetY: 0 };
+      return { zoom: 1, x: 0, y: 0, manual: false };
     }
-
     const originX = Math.min(0, b.minX - 8);
     const originY = Math.min(0, b.minY - 8);
     const spanW = Math.max(1, b.maxX + 8 - originX);
     const spanH = Math.max(1, b.maxY + 8 - originY);
-    const scale = Math.max(0.15, Math.min(1, (viewW - 12) / spanW, (viewH - 12) / spanH));
+    const zoom = Math.max(0.15, Math.min(1, (viewW - 12) / spanW, (viewH - 12) / spanH));
     return {
-      scale,
-      offsetX: 6 - originX * scale,
-      offsetY: 6 - originY * scale
+      zoom,
+      x: 6 - originX * zoom,
+      y: 6 - originY * zoom,
+      manual: false
     };
   }
 
   function applyCanvasTransform(ctx) {
-    const { dpr, viewTransform } = state;
+    const { dpr, camera } = state;
     ctx.setTransform(
-      dpr * viewTransform.scale,
+      dpr * camera.zoom,
       0,
       0,
-      dpr * viewTransform.scale,
-      dpr * viewTransform.offsetX,
-      dpr * viewTransform.offsetY
+      dpr * camera.zoom,
+      dpr * camera.x,
+      dpr * camera.y
     );
   }
 
-  function updateViewTransform() {
-    state.viewTransform = computeViewTransform(currentPage(), state.viewWidth, state.viewHeight);
+  function updateZoomUI() {
+    const { zoom, x, y, manual } = state.camera;
+    const isAdjusted = manual && (Math.abs(zoom - 1) > 0.015 || Math.abs(x) > 3 || Math.abs(y) > 3);
+    zoomPill.hidden = !isAdjusted;
+    if (isAdjusted) {
+      btnZoomReset.textContent = `${Math.round(zoom * 100)}%`;
+    }
+  }
+
+  function resetCamera(autoFit = true) {
+    state.camera = autoFit
+      ? computeAutoFitCamera(currentPage(), state.viewWidth, state.viewHeight)
+      : { zoom: 1, x: 0, y: 0, manual: false };
     applyCanvasTransform(committedCtx);
     applyCanvasTransform(activeCtx);
+    updateZoomUI();
+    replayCurrentPage();
+  }
+
+  function updateViewTransform() {
+    if (!state.camera.manual) {
+      state.camera = computeAutoFitCamera(currentPage(), state.viewWidth, state.viewHeight);
+    }
+    applyCanvasTransform(committedCtx);
+    applyCanvasTransform(activeCtx);
+    updateZoomUI();
+  }
+
+  function scheduleCameraReplay() {
+    if (cameraRafId !== null) return;
+    cameraRafId = requestAnimationFrame(() => {
+      cameraRafId = null;
+      applyCanvasTransform(committedCtx);
+      applyCanvasTransform(activeCtx);
+      updateZoomUI();
+      replayCurrentPage();
+    });
+  }
+
+  function zoomAroundPoint(targetZoom, screenX, screenY) {
+    ensureCanvasSynced();
+    const newZoom = clamp(targetZoom, MIN_ZOOM, MAX_ZOOM);
+    const worldPt = screenToWorld(screenX, screenY);
+    state.camera.zoom = newZoom;
+    state.camera.x = screenX - state.boardRect.left - worldPt.x * newZoom;
+    state.camera.y = screenY - state.boardRect.top - worldPt.y * newZoom;
+    state.camera.manual = true;
+    scheduleCameraReplay();
+  }
+
+  // Exact canvas-to-viewport sync (fixes iPadOS Safari coordinate drift!)
+  function ensureCanvasSynced(forceReplay = false) {
+    if (window.scrollX !== 0 || window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+    const rect = committedCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const pixelW = Math.max(1, Math.round(rect.width * dpr));
+    const pixelH = Math.max(1, Math.round(rect.height * dpr));
+
+    const sizeChanged =
+      committedCanvas.width !== pixelW ||
+      committedCanvas.height !== pixelH ||
+      state.dpr !== dpr;
+
+    state.dpr = dpr;
+    state.viewWidth = rect.width;
+    state.viewHeight = rect.height;
+    state.boardRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+
+    if (sizeChanged) {
+      committedCanvas.width = pixelW;
+      committedCanvas.height = pixelH;
+      activeCanvas.width = pixelW;
+      activeCanvas.height = pixelH;
+      updateViewTransform();
+      replayCurrentPage();
+      if (currentStroke && currentStroke.tool === 'pen') {
+        drawFullStroke(activeCtx, currentStroke);
+        lastRenderedIndex = currentStroke.points.length;
+      }
+      return true;
+    }
+
+    if (forceReplay) {
+      updateViewTransform();
+      replayCurrentPage();
+    } else {
+      applyCanvasTransform(committedCtx);
+      applyCanvasTransform(activeCtx);
+    }
+    return false;
+  }
+
+  function resizeCanvases() {
+    ensureCanvasSynced(true);
+    if (state.ruler.visible) {
+      clampRulerIntoViewport();
+      renderRulerDOM();
+    }
   }
 
   function screenToWorld(clientX, clientY) {
-    const { boardRect, viewTransform } = state;
-    const x = (clientX - boardRect.left - viewTransform.offsetX) / viewTransform.scale;
-    const y = (clientY - boardRect.top - viewTransform.offsetY) / viewTransform.scale;
+    const { boardRect, camera } = state;
+    const x = (clientX - boardRect.left - camera.x) / camera.zoom;
+    const y = (clientY - boardRect.top - camera.y) / camera.zoom;
     return {
       x: Math.round(x * 100) / 100,
       y: Math.round(y * 100) / 100
     };
+  }
+
+  // --- Interactive Ruler & Magnetic Edge-Snapping ---
+  function clampRulerIntoViewport() {
+    const r = state.ruler;
+    const vw = state.viewWidth || window.innerWidth || 1024;
+    const vh = state.viewHeight || window.innerHeight || 768;
+    r.width = Math.min(520, Math.max(260, Math.round(vw * 0.62)));
+    r.cx = clamp(r.cx, 40, vw - 40);
+    r.cy = clamp(r.cy, 40, vh - 80);
+  }
+
+  function renderRulerDOM() {
+    const r = state.ruler;
+    rulerOverlay.hidden = !r.visible;
+    btnRulerToggle.classList.toggle('active', r.visible);
+    btnRulerToggle.setAttribute('aria-pressed', String(r.visible));
+    if (!r.visible) return;
+    rulerOverlay.style.width = `${r.width}px`;
+    rulerOverlay.style.transform = `translate3d(${Math.round(r.cx - r.width * 0.5)}px, ${Math.round(r.cy - r.height * 0.5)}px, 0) rotate(${r.angleDeg}deg)`;
+    const displayDeg = ((Math.round(r.angleDeg) % 360) + 360) % 360;
+    const shown = displayDeg > 180 ? displayDeg - 360 : displayDeg;
+    rulerAngleBtn.textContent = `${shown}°`;
+  }
+
+  function snapAngle(deg) {
+    const step = 15;
+    const nearest = Math.round(deg / step) * step;
+    if (Math.abs(deg - nearest) <= 2.8) return nearest;
+    return Math.round(deg * 10) / 10;
+  }
+
+  function detectRulerSnapEdge(clientX, clientY) {
+    if (!state.ruler.visible) return null;
+    const r = state.ruler;
+    const dx = clientX - r.cx;
+    const dy = clientY - r.cy;
+    const rad = (-r.angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const lx = dx * cos - dy * sin;
+    const ly = dx * sin + dy * cos;
+
+    if (Math.abs(lx) > r.width * 0.5 + 36) return null;
+    const topEdge = -r.height * 0.5;
+    const botEdge = r.height * 0.5;
+    if (Math.abs(ly - topEdge) <= 28) return topEdge - 2;
+    if (Math.abs(ly - botEdge) <= 28) return botEdge + 2;
+    return null;
+  }
+
+  function projectOntoRulerEdge(clientX, clientY, edgeY) {
+    const r = state.ruler;
+    const dx = clientX - r.cx;
+    const dy = clientY - r.cy;
+    const rad = (-r.angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const lx = dx * cos - dy * sin;
+
+    // Rotate (lx, edgeY) back to screen space
+    const fwdRad = (r.angleDeg * Math.PI) / 180;
+    const fcos = Math.cos(fwdRad);
+    const fsin = Math.sin(fwdRad);
+    return {
+      x: r.cx + lx * fcos - edgeY * fsin,
+      y: r.cy + lx * fsin + edgeY * fcos
+    };
+  }
+
+  // Ruler Drag & Rotate Interactions
+  let rulerDrag = null;
+  rulerOverlay.addEventListener('pointerdown', (e) => {
+    if (e.target === rulerAngleBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const isRotate = e.target.closest('.ruler-handle') !== null;
+    const r = state.ruler;
+    if (isRotate) {
+      const startPointerAngle = (Math.atan2(e.clientY - r.cy, e.clientX - r.cx) * 180) / Math.PI;
+      rulerDrag = {
+        mode: 'rotate',
+        pointerId: e.pointerId,
+        startPointerAngle,
+        origAngle: r.angleDeg
+      };
+    } else {
+      rulerDrag = {
+        mode: 'move',
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origCx: r.cx,
+        origCy: r.cy
+      };
+    }
+  });
+
+  rulerAngleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const cur = ((Math.round(state.ruler.angleDeg) % 180) + 180) % 180;
+    state.ruler.angleDeg = cur < 45 || cur >= 135 ? 90 : 0;
+    renderRulerDOM();
+  });
+
+  // --- Geometry Shape Builders ---
+  function makeLineStroke(x1, y1, x2, y2, color, size) {
+    const s = {
+      tool: 'pen',
+      color,
+      size,
+      points: [
+        { x: Math.round(x1 * 100) / 100, y: Math.round(y1 * 100) / 100, p: 0.5 },
+        { x: Math.round(x2 * 100) / 100, y: Math.round(y2 * 100) / 100, p: 0.5 }
+      ],
+      bbox: null
+    };
+    s.bbox = computeStrokeBBox(s);
+    return s;
+  }
+
+  function snapLineEndpoint(start, end) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10) return end;
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const nearest45 = Math.round(angle / 45) * 45;
+    if (Math.abs(angle - nearest45) <= 4) {
+      const rad = (nearest45 * Math.PI) / 180;
+      return {
+        x: Math.round((start.x + dist * Math.cos(rad)) * 100) / 100,
+        y: Math.round((start.y + dist * Math.sin(rad)) * 100) / 100
+      };
+    }
+    return end;
+  }
+
+  function buildShapeStrokes(type, start, rawEnd, color, size) {
+    const end = type === 'line' || type === 'arrow' ? snapLineEndpoint(start, rawEnd) : rawEnd;
+    if (type === 'line') {
+      return [makeLineStroke(start.x, start.y, end.x, end.y, color, size)];
+    }
+
+    if (type === 'arrow') {
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const len = Math.hypot(dx, dy);
+      const strokes = [makeLineStroke(start.x, start.y, end.x, end.y, color, size)];
+      if (len >= 12) {
+        const headLen = clamp(len * 0.2, 10, 22);
+        const ang = Math.atan2(dy, dx);
+        const a1 = ang + Math.PI - 0.45;
+        const a2 = ang + Math.PI + 0.45;
+        strokes.push(makeLineStroke(end.x, end.y, end.x + headLen * Math.cos(a1), end.y + headLen * Math.sin(a1), color, size));
+        strokes.push(makeLineStroke(end.x, end.y, end.x + headLen * Math.cos(a2), end.y + headLen * Math.sin(a2), color, size));
+      }
+      return strokes;
+    }
+
+    if (type === 'circle') {
+      const r = Math.hypot(end.x - start.x, end.y - start.y);
+      if (r < 2) return [];
+      const steps = 64;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        pts.push({
+          x: Math.round((start.x + r * Math.cos(a)) * 100) / 100,
+          y: Math.round((start.y + r * Math.sin(a)) * 100) / 100,
+          p: 0.5
+        });
+      }
+      const s = { tool: 'pen', color, size, points: pts, bbox: null };
+      s.bbox = computeStrokeBBox(s);
+      return [s];
+    }
+
+    if (type === 'rect') {
+      const pts = [
+        { x: start.x, y: start.y, p: 0.5 },
+        { x: end.x, y: start.y, p: 0.5 },
+        { x: end.x, y: end.y, p: 0.5 },
+        { x: start.x, y: end.y, p: 0.5 },
+        { x: start.x, y: start.y, p: 0.5 }
+      ];
+      return [
+        makeLineStroke(pts[0].x, pts[0].y, pts[1].x, pts[1].y, color, size),
+        makeLineStroke(pts[1].x, pts[1].y, pts[2].x, pts[2].y, color, size),
+        makeLineStroke(pts[2].x, pts[2].y, pts[3].x, pts[3].y, color, size),
+        makeLineStroke(pts[3].x, pts[3].y, pts[4].x, pts[4].y, color, size)
+      ];
+    }
+
+    if (type === 'triangle') {
+      // Right triangle with right angle at (start.x, end.y)
+      return [
+        makeLineStroke(start.x, start.y, start.x, end.y, color, size),
+        makeLineStroke(start.x, end.y, end.x, end.y, color, size),
+        makeLineStroke(end.x, end.y, start.x, start.y, color, size)
+      ];
+    }
+
+    if (type === 'axes') {
+      const minX = Math.min(start.x, end.x);
+      const maxX = Math.max(start.x, end.x);
+      const minY = Math.min(start.y, end.y);
+      const maxY = Math.max(start.y, end.y);
+      const midX = (minX + maxX) * 0.5;
+      const midY = (minY + maxY) * 0.5;
+      const h = clamp(Math.min(maxX - minX, maxY - minY) * 0.08, 8, 16);
+      return [
+        // X-axis with right arrow
+        makeLineStroke(minX, midY, maxX, midY, color, size),
+        makeLineStroke(maxX, midY, maxX - h, midY - h * 0.55, color, size),
+        makeLineStroke(maxX, midY, maxX - h, midY + h * 0.55, color, size),
+        // Y-axis with top arrow
+        makeLineStroke(midX, maxY, midX, minY, color, size),
+        makeLineStroke(midX, minY, midX - h * 0.55, minY + h, color, size),
+        makeLineStroke(midX, minY, midX + h * 0.55, minY + h, color, size)
+      ];
+    }
+
+    return [];
   }
 
   // --- Pressure & Stroke Width ---
@@ -1356,36 +2805,7 @@ button:disabled {
     return Math.max(0.9, baseSize * factor);
   }
 
-  // --- Canvas Sizing & Batched Vector Rendering ---
-  function resizeCanvases() {
-    const rect = boardContainer.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    state.dpr = dpr;
-    state.viewWidth = rect.width;
-    state.viewHeight = rect.height;
-    state.boardRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-
-    const pixelW = Math.max(1, Math.round(rect.width * dpr));
-    const pixelH = Math.max(1, Math.round(rect.height * dpr));
-
-    if (committedCanvas.width !== pixelW || committedCanvas.height !== pixelH) {
-      committedCanvas.width = pixelW;
-      committedCanvas.height = pixelH;
-      activeCanvas.width = pixelW;
-      activeCanvas.height = pixelH;
-    }
-
-    updateViewTransform();
-    replayCurrentPage();
-
-    if (currentStroke && currentStroke.tool === 'pen') {
-      drawFullStroke(activeCtx, currentStroke);
-      lastRenderedIndex = currentStroke.points.length;
-    }
-  }
-
+  // --- Batched Vector Rendering ---
   function clearCanvas(ctx) {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1569,9 +2989,9 @@ button:disabled {
     clearCanvas(activeCtx);
     activeCtx.save();
     activeCtx.strokeStyle = isSmartMode ? 'rgba(29, 78, 216, 0.7)' : 'rgba(15, 23, 42, 0.45)';
-    activeCtx.lineWidth = 1.4 / state.viewTransform.scale;
+    activeCtx.lineWidth = 1.4 / state.camera.zoom;
     if (isSmartMode) {
-      activeCtx.setLineDash([4 / state.viewTransform.scale, 3 / state.viewTransform.scale]);
+      activeCtx.setLineDash([4 / state.camera.zoom, 3 / state.camera.zoom]);
     }
     const r = isSmartMode ? Math.max(11, size * 0.45) : size * 0.5;
     activeCtx.beginPath();
@@ -1639,7 +3059,7 @@ button:disabled {
     const page = currentPage();
     if (!page || !page.strokes || page.strokes.length === 0) return false;
 
-    const eraserRadius = Math.max(11, getActiveEraserSize() * 0.45);
+    const eraserRadius = Math.max(11, getActiveEraserSize() * 0.45) / Math.max(0.5, state.camera.zoom);
     const dx = p1.x - p0.x;
     const dy = p1.y - p0.y;
     const dist = Math.hypot(dx, dy);
@@ -1677,7 +3097,7 @@ button:disabled {
     return erasedAny;
   }
 
-  // --- Pointer / Apple Pencil Handling ---
+  // --- Pointer / Apple Pencil + 2-Finger Pinch-Zoom Handling ---
   function cancelActiveStroke() {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
@@ -1686,6 +3106,8 @@ button:disabled {
     pendingEvents.length = 0;
     currentStroke = null;
     strokeEraseSession = null;
+    shapeSession = null;
+    rulerSnapEdge = null;
     activePointerId = null;
     activePointerType = null;
     touchAnchor = null;
@@ -1695,7 +3117,7 @@ button:disabled {
   }
 
   function commitCurrentStrokeSync() {
-    if (!currentStroke && !strokeEraseSession) return;
+    if (!currentStroke && !strokeEraseSession && !shapeSession) return;
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -1703,7 +3125,24 @@ button:disabled {
     flushPendingFrame();
 
     const page = currentPage();
-    if (strokeEraseSession) {
+    if (shapeSession && page) {
+      const strokes = buildShapeStrokes(shapeSession.type, shapeSession.start, shapeSession.end, state.color, getActivePenSize());
+      clearCanvas(activeCtx);
+      if (strokes.length > 0) {
+        for (let i = 0; i < strokes.length; i++) {
+          drawFullStroke(committedCtx, strokes[i]);
+          page.strokes.push(strokes[i]);
+        }
+        page.strokeCount = page.strokes.length;
+        page.bounds = computePageBounds(page.strokes);
+        bootInkDirty = true;
+        pushUndoAction(page, { type: 'multi-stroke', count: strokes.length, strokes });
+        dirtyPageIds.add(page.id);
+        updateToolbarUI();
+        saveCurrentPageNow();
+      }
+      shapeSession = null;
+    } else if (strokeEraseSession) {
       clearCanvas(activeCtx);
       if (page && strokeEraseSession.erased.length > 0) {
         bootInkDirty = true;
@@ -1738,6 +3177,7 @@ button:disabled {
       currentStroke = null;
     }
 
+    rulerSnapEdge = null;
     activePointerId = null;
     activePointerType = null;
     touchAnchor = null;
@@ -1745,11 +3185,23 @@ button:disabled {
     lastRenderedIndex = 0;
   }
 
+  function startPinchFromTouches() {
+    const pts = Array.from(activeTouches.values());
+    if (pts.length < 2) return;
+    ensureCanvasSynced();
+    const mx = (pts[0].x + pts[1].x) * 0.5;
+    const my = (pts[0].y + pts[1].y) * 0.5;
+    const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+    pinchState = {
+      startDist: dist,
+      startZoom: state.camera.zoom,
+      worldMid: screenToWorld(mx, my)
+    };
+  }
+
   function shouldAcceptPointer(e) {
     if (e.pointerType === 'pen') {
       lastPenTime = performance.now();
-      // Apple Pencil ALWAYS preempts an active touch: discard stationary resting palm (<15px travel)
-      // or commit an intentional finger swipe immediately so Pencil is never locked out.
       if (activePointerId !== null && activePointerType === 'touch') {
         if (touchTravelSq < 225 || performance.now() - pointerStartTime < 350) {
           cancelActiveStroke();
@@ -1759,6 +3211,7 @@ button:disabled {
       }
     }
 
+    if (pinchState) return false;
     if (activePointerId !== null && e.pointerId !== activePointerId) {
       return false;
     }
@@ -1775,7 +3228,14 @@ button:disabled {
   function extractPoint(ev) {
     const rawP = normalizePressure(ev.pressure, ev.pointerType);
     smoothedPressure = smoothedPressure * 0.6 + rawP * 0.4;
-    const world = screenToWorld(ev.clientX, ev.clientY);
+    let cx = ev.clientX;
+    let cy = ev.clientY;
+    if (rulerSnapEdge !== null && state.ruler.visible) {
+      const snapped = projectOntoRulerEdge(cx, cy, rulerSnapEdge);
+      cx = snapped.x;
+      cy = snapped.y;
+    }
+    const world = screenToWorld(cx, cy);
     return {
       x: world.x,
       y: world.y,
@@ -1789,6 +3249,19 @@ button:disabled {
 
     const list = pendingEvents;
     pendingEvents = [];
+
+    if (shapeSession) {
+      const lastEv = list[list.length - 1];
+      if (lastEv && Number.isFinite(lastEv.clientX) && Number.isFinite(lastEv.clientY)) {
+        shapeSession.end = screenToWorld(lastEv.clientX, lastEv.clientY);
+        clearCanvas(activeCtx);
+        const preview = buildShapeStrokes(shapeSession.type, shapeSession.start, shapeSession.end, state.color, getActivePenSize());
+        for (let i = 0; i < preview.length; i++) {
+          drawFullStroke(activeCtx, preview[i]);
+        }
+      }
+      return;
+    }
 
     if (state.tool === 'stroke-eraser' && strokeEraseSession) {
       let lastPt = strokeEraseSession.lastPt;
@@ -1804,7 +3277,7 @@ button:disabled {
 
     if (!currentStroke) return;
 
-    const minDistSq = currentStroke.tool === 'eraser' ? 1.5 : 1.1;
+    const minDistSq = (currentStroke.tool === 'eraser' ? 1.5 : 1.1) / (state.camera.zoom * state.camera.zoom);
     for (let i = 0; i < list.length; i++) {
       const ev = list[i];
       if (!Number.isFinite(ev.clientX) || !Number.isFinite(ev.clientY)) continue;
@@ -1828,6 +3301,26 @@ button:disabled {
 
   function onPointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    // Always resync canvas rect/dimensions before mapping pointer coordinates!
+    ensureCanvasSynced();
+
+    // Track touch fingers for 2-finger pinch-to-zoom & pan (works even in Pen-Only mode!)
+    if (e.pointerType === 'touch') {
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activeTouches.size === 2) {
+        e.preventDefault();
+        if (activePointerType === 'touch') {
+          cancelActiveStroke();
+        }
+        startPinchFromTouches();
+        return;
+      }
+      if (activeTouches.size > 2) {
+        return;
+      }
+    }
+
     if (!shouldAcceptPointer(e)) return;
 
     if (state.drawerOpen) {
@@ -1851,19 +3344,31 @@ button:disabled {
     }
 
     smoothedPressure = normalizePressure(e.pressure, e.pointerType);
-    const pt = extractPoint(e);
+
+    if (state.tool === 'shape' && state.shapeType) {
+      rulerSnapEdge = null;
+      const startPt = screenToWorld(e.clientX, e.clientY);
+      shapeSession = { type: state.shapeType, start: startPt, end: startPt };
+      return;
+    }
 
     if (state.tool === 'stroke-eraser') {
+      rulerSnapEdge = null;
+      const pt = extractPoint(e);
       strokeEraseSession = { erased: [], lastPt: pt };
       eraseStrokesAlongSegment(pt, pt);
       drawEraserCursor(pt.x, pt.y, getActiveEraserSize(), true);
       return;
     }
 
+    // Check magnetic ruler edge snap when drawing with Pen
+    rulerSnapEdge = state.tool === 'pen' ? detectRulerSnapEdge(e.clientX, e.clientY) : null;
+    const pt = extractPoint(e);
+
     currentStroke = {
       tool: state.tool === 'eraser' ? 'eraser' : 'pen',
       color: state.color,
-      size: state.tool === 'eraser' ? getActiveEraserSize() : getActivePenSize(),
+      size: state.tool === 'eraser' ? getActiveEraserSize() / Math.max(0.5, state.camera.zoom) : getActivePenSize(),
       points: [pt],
       bbox: null
     };
@@ -1878,8 +3383,42 @@ button:disabled {
   }
 
   function onPointerMove(e) {
+    // Handle ruler dragging/rotating first
+    if (rulerDrag && e.pointerId === rulerDrag.pointerId) {
+      e.preventDefault();
+      if (rulerDrag.mode === 'move') {
+        state.ruler.cx = rulerDrag.origCx + (e.clientX - rulerDrag.startX);
+        state.ruler.cy = rulerDrag.origCy + (e.clientY - rulerDrag.startY);
+        clampRulerIntoViewport();
+      } else if (rulerDrag.mode === 'rotate') {
+        const curAng = (Math.atan2(e.clientY - state.ruler.cy, e.clientX - state.ruler.cx) * 180) / Math.PI;
+        state.ruler.angleDeg = snapAngle(rulerDrag.origAngle + (curAng - rulerDrag.startPointerAngle));
+      }
+      renderRulerDOM();
+      return;
+    }
+
+    // Handle 2-finger pinch-to-zoom & pan
+    if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinchState && activeTouches.size === 2) {
+        e.preventDefault();
+        const pts = Array.from(activeTouches.values());
+        const mx = (pts[0].x + pts[1].x) * 0.5;
+        const my = (pts[0].y + pts[1].y) * 0.5;
+        const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const newZoom = clamp(pinchState.startZoom * (dist / pinchState.startDist), MIN_ZOOM, MAX_ZOOM);
+        state.camera.zoom = newZoom;
+        state.camera.x = mx - state.boardRect.left - pinchState.worldMid.x * newZoom;
+        state.camera.y = my - state.boardRect.top - pinchState.worldMid.y * newZoom;
+        state.camera.manual = true;
+        scheduleCameraReplay();
+        return;
+      }
+    }
+
     if (e.pointerId !== activePointerId) return;
-    if (!currentStroke && !strokeEraseSession) return;
+    if (!currentStroke && !strokeEraseSession && !shapeSession) return;
     e.preventDefault();
 
     if (e.pointerType === 'pen') {
@@ -1892,7 +3431,7 @@ button:disabled {
     }
 
     const coalesced =
-      typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+      !shapeSession && typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
     if (coalesced && coalesced.length > 0) {
       let pushed = 0;
       for (let i = 0; i < coalesced.length; i++) {
@@ -1901,7 +3440,9 @@ button:disabled {
           ce &&
           Number.isFinite(ce.clientX) &&
           Number.isFinite(ce.clientY) &&
-          !(ce.clientX === 0 && ce.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0))
+          !(ce.clientX === 0 && ce.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0)) &&
+          Math.abs(ce.clientX - e.clientX) < 260 &&
+          Math.abs(ce.clientY - e.clientY) < 260
         ) {
           pendingEvents.push(ce);
           pushed++;
@@ -1912,12 +3453,11 @@ button:disabled {
       pendingEvents.push(e);
     }
 
-    if (state.tool === 'stroke-eraser') {
+    if (state.tool === 'stroke-eraser' || shapeSession) {
       if (rafId === null) {
         rafId = requestAnimationFrame(flushPendingFrame);
       }
     } else {
-      // Immediate incremental draw on the current frame eliminates 1-frame vsync lag on iPadOS
       flushPendingFrame();
     }
   }
@@ -1931,8 +3471,25 @@ button:disabled {
   }
 
   function finishPointer(e) {
+    if (rulerDrag && e.pointerId === rulerDrag.pointerId) {
+      rulerDrag = null;
+      return;
+    }
+
+    if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+      activeTouches.delete(e.pointerId);
+      if (activeTouches.size < 2 && pinchState) {
+        pinchState = null;
+        // Gentle snap to exact 100% if nearly reset
+        if (Math.abs(state.camera.zoom - 1) < 0.03 && Math.abs(state.camera.x) < 12 && Math.abs(state.camera.y) < 12) {
+          state.camera = { zoom: 1, x: 0, y: 0, manual: false };
+          scheduleCameraReplay();
+        }
+      }
+    }
+
     if (e.pointerId !== activePointerId) return;
-    if (!currentStroke && !strokeEraseSession) {
+    if (!currentStroke && !strokeEraseSession && !shapeSession) {
       activePointerId = null;
       activePointerType = null;
       return;
@@ -1952,6 +3509,30 @@ button:disabled {
         cancelActiveStroke();
         return;
       }
+    }
+
+    if (shapeSession) {
+      clearCanvas(activeCtx);
+      if (page) {
+        const strokes = buildShapeStrokes(shapeSession.type, shapeSession.start, shapeSession.end, state.color, getActivePenSize());
+        if (strokes.length > 0) {
+          for (let i = 0; i < strokes.length; i++) {
+            drawFullStroke(committedCtx, strokes[i]);
+            page.strokes.push(strokes[i]);
+          }
+          page.strokeCount = page.strokes.length;
+          page.bounds = computePageBounds(page.strokes);
+          bootInkDirty = true;
+          pushUndoAction(page, { type: 'multi-stroke', count: strokes.length, strokes });
+          dirtyPageIds.add(page.id);
+          updateToolbarUI();
+          scheduleSaveCurrentPage();
+        }
+      }
+      shapeSession = null;
+      activePointerId = null;
+      activePointerType = null;
+      return;
     }
 
     if (strokeEraseSession) {
@@ -1997,6 +3578,7 @@ button:disabled {
       scheduleSaveCurrentPage();
     }
 
+    rulerSnapEdge = null;
     currentStroke = null;
     activePointerId = null;
     activePointerType = null;
@@ -2015,6 +3597,8 @@ button:disabled {
 
     if (action.type === 'stroke') {
       page.strokes.pop();
+    } else if (action.type === 'multi-stroke') {
+      page.strokes.splice(Math.max(0, page.strokes.length - action.count), action.count);
     } else if (action.type === 'clear') {
       page.strokes = action.prevStrokes.slice();
     } else if (action.type === 'erase-strokes') {
@@ -2048,12 +3632,18 @@ button:disabled {
         page.bounds = computePageBounds(page.strokes);
       }
       drawFullStroke(committedCtx, action.stroke);
+    } else if (action.type === 'multi-stroke') {
+      for (let i = 0; i < action.strokes.length; i++) {
+        page.strokes.push(action.strokes[i]);
+        drawFullStroke(committedCtx, action.strokes[i]);
+      }
+      page.strokeCount = page.strokes.length;
+      page.bounds = computePageBounds(page.strokes);
     } else if (action.type === 'clear') {
       page.strokes = [];
       page.strokeCount = 0;
       page.bounds = null;
-      updateViewTransform();
-      clearCanvas(committedCtx);
+      resetCamera(false);
     } else if (action.type === 'erase-strokes') {
       for (let i = 0; i < action.items.length; i++) {
         page.strokes.splice(action.items[i].index, 1);
@@ -2073,8 +3663,8 @@ button:disabled {
     const page = currentPage();
     if (!page || !page.loaded) return;
 
-    // Always restore Pen immediately after clearing so user can write next problem at once
     state.tool = 'pen';
+    state.shapeType = null;
 
     if (page.strokes.length === 0) {
       updateToolbarUI();
@@ -2091,7 +3681,10 @@ button:disabled {
     page.bounds = null;
     dirtyPageIds.add(page.id);
 
-    updateViewTransform();
+    state.camera = { zoom: 1, x: 0, y: 0, manual: false };
+    applyCanvasTransform(committedCtx);
+    applyCanvasTransform(activeCtx);
+    updateZoomUI();
     clearCanvas(committedCtx);
     clearCanvas(activeCtx);
     updateToolbarUI();
@@ -2108,8 +3701,8 @@ button:disabled {
     flushPendingSave();
 
     state.currentIndex = index;
+    state.camera.manual = false;
     const target = currentPage();
-    // Instant UI update for rapid page-flipping responsiveness
     updatePageUI();
 
     await ensurePageLoaded(target);
@@ -2134,10 +3727,12 @@ button:disabled {
     const newPage = createEmptyPage(state.pages.length);
     state.pages.push(newPage);
     state.currentIndex = state.pages.length - 1;
+    state.camera = { zoom: 1, x: 0, y: 0, manual: false };
     touchLRU(newPage.id);
 
-    // Synchronous visual update (< 1ms), non-blocking IDB save in background
-    updateViewTransform();
+    applyCanvasTransform(committedCtx);
+    applyCanvasTransform(activeCtx);
+    updateZoomUI();
     clearCanvas(committedCtx);
     clearCanvas(activeCtx);
     updateToolbarUI();
@@ -2224,6 +3819,7 @@ button:disabled {
       state.currentIndex = state.pages.length - 1;
     }
 
+    state.camera.manual = false;
     updatePageUI();
     showRestoreToast();
 
@@ -2264,6 +3860,7 @@ button:disabled {
 
     state.pages.splice(insertIdx, 0, restored);
     state.currentIndex = insertIdx;
+    state.camera.manual = false;
     touchLRU(restored.id);
 
     updateViewTransform();
@@ -2285,7 +3882,7 @@ button:disabled {
     }
   }
 
-  // --- Page Overview Drawer & Lightweight Thumbnails ---
+  // --- Page Overview Drawer & Thumbnails ---
   function setDrawerOpen(open) {
     state.drawerOpen = open;
     pageDrawer.hidden = !open;
@@ -2489,7 +4086,7 @@ button:disabled {
     const eraserOn = isEraserActive();
 
     colorBtns.forEach((btn) => {
-      const isSelected = state.tool === 'pen' && btn.dataset.color === state.color;
+      const isSelected = (state.tool === 'pen' || state.tool === 'shape') && btn.dataset.color === state.color;
       btn.classList.toggle('active', isSelected);
     });
 
@@ -2513,10 +4110,21 @@ button:disabled {
     btnEraser.classList.toggle('active', state.tool === 'eraser');
     btnEraser.setAttribute('aria-pressed', String(state.tool === 'eraser'));
 
+    const geoActive = state.geoOpen || state.ruler.visible || state.tool === 'shape';
+    btnGeometry.classList.toggle('active', geoActive);
+    btnGeometry.setAttribute('aria-pressed', String(state.geoOpen));
+    geoBar.hidden = !state.geoOpen;
+
+    shapeBtns.forEach((btn) => {
+      const isSel = state.tool === 'shape' && state.shapeType === btn.dataset.shape;
+      btn.classList.toggle('active', isSel);
+      btn.setAttribute('aria-pressed', String(isSel));
+    });
+
     btnPalm.classList.toggle('active', state.penOnly);
     btnPalm.setAttribute('aria-pressed', String(state.penOnly));
     btnPalm.title = state.penOnly
-      ? 'وضع القلم فقط (مفعّل — اضغط لتفعيل الإصبع)'
+      ? 'وضع القلم فقط (مفعّل — التكبير بإصبعين متاح دائمًا)'
       : 'الكتابة بالقلم والإصبع (اضغط للقلم فقط)';
 
     toolbar.hidden = state.toolbarHidden;
@@ -2542,16 +4150,41 @@ button:disabled {
   window.addEventListener('pointerup', finishPointer);
   window.addEventListener('pointercancel', finishPointer);
 
-  // Prevent iOS Safari zoom/scroll/bounce on board surface only
+  // Prevent iOS Safari native zoom/scroll/bounce on board surface
   ['touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
     boardContainer.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+  });
+
+  // Desktop Ctrl/Meta + Wheel zoom support
+  boardContainer.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        zoomAroundPoint(state.camera.zoom * factor, e.clientX, e.clientY);
+      }
+    },
+    { passive: false }
+  );
+
+  btnZoomIn.addEventListener('click', () => {
+    zoomAroundPoint(state.camera.zoom * 1.25, state.viewWidth * 0.5, state.viewHeight * 0.5);
+  });
+  btnZoomOut.addEventListener('click', () => {
+    zoomAroundPoint(state.camera.zoom / 1.25, state.viewWidth * 0.5, state.viewHeight * 0.5);
+  });
+  btnZoomReset.addEventListener('click', () => {
+    resetCamera(false);
   });
 
   colorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       bootPrefsDirty = true;
       state.color = btn.dataset.color;
-      state.tool = 'pen';
+      if (state.tool !== 'shape') {
+        state.tool = 'pen';
+      }
       updateToolbarUI();
       saveMetaState();
     });
@@ -2572,13 +4205,54 @@ button:disabled {
   });
 
   btnSmartEraser.addEventListener('click', () => {
+    state.shapeType = null;
     state.tool = state.tool === 'stroke-eraser' ? 'pen' : 'stroke-eraser';
     updateToolbarUI();
   });
 
   btnEraser.addEventListener('click', () => {
+    state.shapeType = null;
     state.tool = state.tool === 'eraser' ? 'pen' : 'eraser';
     updateToolbarUI();
+  });
+
+  btnGeometry.addEventListener('click', () => {
+    state.geoOpen = !state.geoOpen;
+    updateToolbarUI();
+  });
+
+  btnCloseGeo.addEventListener('click', () => {
+    state.geoOpen = false;
+    updateToolbarUI();
+  });
+
+  btnRulerToggle.addEventListener('click', () => {
+    state.ruler.visible = !state.ruler.visible;
+    if (state.ruler.visible) {
+      state.ruler.cx = (state.viewWidth || window.innerWidth) * 0.5;
+      state.ruler.cy = (state.viewHeight || window.innerHeight) * 0.46;
+      clampRulerIntoViewport();
+      if (state.tool !== 'pen') {
+        state.tool = 'pen';
+        state.shapeType = null;
+      }
+    }
+    renderRulerDOM();
+    updateToolbarUI();
+  });
+
+  shapeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetShape = btn.dataset.shape;
+      if (state.tool === 'shape' && state.shapeType === targetShape) {
+        state.tool = 'pen';
+        state.shapeType = null;
+      } else {
+        state.tool = 'shape';
+        state.shapeType = targetShape;
+      }
+      updateToolbarUI();
+    });
   });
 
   btnUndo.addEventListener('click', undo);
@@ -2597,6 +4271,7 @@ button:disabled {
   btnHideBar.addEventListener('click', () => {
     bootPrefsDirty = true;
     state.toolbarHidden = true;
+    state.geoOpen = false;
     updateToolbarUI();
     saveMetaState();
   });
@@ -2627,17 +4302,33 @@ button:disabled {
     storageAlert.hidden = true;
   });
 
+  // Comprehensive viewport sync observers (fixes iPadOS Safari delayed layout / offset bug!)
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvases());
+    ro.observe(boardContainer);
+  }
   window.addEventListener('resize', resizeCanvases);
   window.addEventListener('orientationchange', () => {
     setTimeout(resizeCanvases, 60);
+    setTimeout(resizeCanvases, 220);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeCanvases);
+    window.visualViewport.addEventListener('scroll', () => ensureCanvasSynced());
+  }
+  window.addEventListener('pageshow', () => {
+    ensureCanvasSynced(true);
   });
 
   window.addEventListener('blur', () => {
     commitCurrentStrokeSync();
     flushPendingSave();
+    activeTouches.clear();
+    pinchState = null;
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       if (e.shiftKey) redo();
@@ -2645,8 +4336,12 @@ button:disabled {
     } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
       e.preventDefault();
       redo();
-    } else if (e.key === 'Escape' && state.drawerOpen) {
-      setDrawerOpen(false);
+    } else if (e.key === 'Escape') {
+      if (state.drawerOpen) setDrawerOpen(false);
+      if (state.geoOpen) {
+        state.geoOpen = false;
+        updateToolbarUI();
+      }
     }
   });
 
@@ -2654,6 +4349,10 @@ button:disabled {
     if (document.visibilityState === 'hidden') {
       commitCurrentStrokeSync();
       flushPendingSave();
+      activeTouches.clear();
+      pinchState = null;
+    } else if (document.visibilityState === 'visible') {
+      setTimeout(() => ensureCanvasSynced(true), 40);
     }
   });
 
@@ -2678,9 +4377,14 @@ button:disabled {
     state.currentIndex = 0;
     touchLRU(bootPage.id);
 
-    resizeCanvases();
+    ensureCanvasSynced(true);
+    // Double-check layout settle on iPadOS standalone PWA cold start
+    requestAnimationFrame(() => ensureCanvasSynced());
+    setTimeout(() => ensureCanvasSynced(), 180);
+
     updateToolbarUI();
     updatePageUI();
+    renderRulerDOM();
   }
 
   async function hydrateFromDB() {
@@ -2715,7 +4419,6 @@ button:disabled {
         }));
 
         if (bootInkDirty) {
-          // Preserve everything the user already drew during delayed IDB open!
           const bootPages = state.pages.filter((p) => p.strokes.length > 0 || state.pages.length > 1);
           if (bootPages.length > 0) {
             const activeBootPage = currentPage();
@@ -2756,7 +4459,6 @@ button:disabled {
             targetIdx = foundIdx >= 0 ? foundIdx : 0;
           }
 
-          // Load target page content BEFORE swapping state.pages so currentPage().loaded is never false
           await ensurePageLoaded(restoredPages[targetIdx]);
 
           if (bootInkDirty) {
@@ -2802,9 +4504,21 @@ button:disabled {
     }
 
     if ('serviceWorker' in navigator) {
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading || bootInkDirty || activePointerId !== null) return;
+        try {
+          if (sessionStorage.getItem('mb_sw_reloaded_v3')) return;
+          sessionStorage.setItem('mb_sw_reloaded_v3', '1');
+        } catch (_) {}
+        swReloading = true;
+        window.location.reload();
+      });
+
       navigator.serviceWorker
         .register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
+          reg.update().catch(() => {});
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && navigator.onLine) {
               reg.update().catch(() => {});
